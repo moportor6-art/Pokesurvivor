@@ -329,11 +329,19 @@
     var host = M.social && M.social.room && M.social.room.isHost;
     e.innerHTML = 'Código de la sala<b translate="no">' + C.codigo + '</b>' + (host ? 'Pásaselo a tus amigos: entran con «Cooperativo → Unirse».' : '');
   }
-  // Botón del menú principal (solo en el menú)
+  // Botón del menú principal (solo en el menú, y solo si no hay otra pantalla encima:
+  // en Pokémon tapaba el botón de elegir compañero y no dejaba deslizar la ficha)
+  function otraPantalla() {
+    var s = document.querySelectorAll('[id^="scr-"]');
+    for (var i = 0; i < s.length; i++) {
+      if (s[i].id !== 'scr-menu' && !s[i].classList.contains('hidden') && getComputedStyle(s[i]).display !== 'none') return true;
+    }
+    return false;
+  }
   function boton() {
     var menu = document.getElementById('scr-menu');
     var b = document.getElementById('ps-coop-btn');
-    var ver = menu && !menu.classList.contains('hidden') && !(M.social && M.social.room);
+    var ver = menu && !menu.classList.contains('hidden') && !(M.social && M.social.room) && !otraPantalla();
     if (ver && !b) {
       b = document.createElement('button'); b.id = 'ps-coop-btn'; b.textContent = '👥 Cooperativo';
       b.onclick = function () { if (window.PSLocal && window.PSLocal.game()) panel(); };
