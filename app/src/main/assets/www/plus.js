@@ -932,6 +932,65 @@
     };
   });
 
+  // ─── Compañero: solo primeras formas ───
+  // Solo se juega con la primera forma de cada línea (Pichu, Charmander, Ralts…); las evoluciones se ganan en la
+  // partida. Si tienes cualquier Pokémon de una línea (aunque sea la evolución), puedes elegir su primera forma.
+  // Si el compañero guardado es una evolución, pasa a su primera forma.
+  var dexTable = null;
+  function dexData() {
+    if (dexTable) return dexTable;
+    var B = window.PSLocal.game();
+    for (var k in B) { var o = B[k]; if (o && typeof o === 'object' && o[25] && o[25].name === 'Pikachu' && o[25].types && o[133]) return (dexTable = o); }
+    return null;
+  }
+  function baseOf(d) { var EV = find(['LEVELS', 'stageAt', 'setLook']); var l = EV && EV.line(+d); return l && l.length ? l[0] : +d; }
+  function nameOf(d) { var D = dexData(), B = window.PSLocal.game(); var n = D && D[d] ? D[d].name : '#' + d; try { return B.T(n); } catch (e) { return n; } }
+  var hookPartnerBase = safe('Compañero: primeras formas', function () {
+    var sv = saveObj(), A = find(['openDex', 'backToDex', 'choosePartner', 'pickMode']);
+    if (!sv || !sv.owned || !A) return;
+    // 1) compañero guardado evolucionado → su primera forma
+    if (sv.partner && baseOf(sv.partner) !== sv.partner) {
+      var from = sv.partner, to = baseOf(from);
+      A.choosePartner(to, false);
+      toast('Tu compañero es ' + nameOf(to) + ' (primera forma de ' + nameOf(from) + '). Evoluciona en la partida.', '#ffd23f');
+      if (visible('scr-dex')) try { A.backToDex(from); } catch (e) { /* nada */ }
+    }
+    // 2) ficha de la Pokédex
+    var det = visible('scr-dex') && $('#dex-detail');
+    if (!det) return;
+    var h3 = det.querySelector('h3'), D = dexData();
+    if (!h3 || !D || det.querySelector('.psp-basepick')) return;
+    var nm = h3.textContent.trim(), W = 0, num = /N[º°o]\s*(\d+)/.exec(det.textContent);
+    for (var d in D) if (D[d] && nameOf(d) === nm) { W = +d; break; }
+    if (!W && num && D[+num[1]]) W = +num[1];   // sin ver todavía («???»): por su número
+    if (!W) return;
+    var base = baseOf(W), pick = det.querySelector('#dex-pick');
+    var lineOwned = Object.keys(sv.owned).some(function (k) { return sv.owned[k] && baseOf(+k) === base; });
+    var isPartner = sv.partner === base;
+    var mk = function (html, cls) { var b = el('button', 'btn ' + cls + ' psp-basepick', html); b.style.width = '100%'; return b; };
+    var choose = function () {
+      A.choosePartner(base, false);
+      toast(nameOf(base) + ' es ahora tu compañero', '#5fe08a');
+      try { A.backToDex(W); } catch (e) { /* nada */ }
+    };
+    if (base !== W) {   // forma evolucionada: no se elige; se ofrece su primera forma
+      var note = el('p', 'sub center psp-basepick', 'Solo se elige la primera forma: ' + nameOf(base) + '. ' + (nm === '???' ? 'Esta evolución' : nameOf(W)) + ' se consigue evolucionando en la partida.');
+      var btn = isPartner ? mk(nameOf(base) + ' es tu compañero', 'grow') : lineOwned ? mk('Elegir a ' + nameOf(base), 'gold') : null;
+      if (btn && isPartner) btn.disabled = true;
+      if (btn && !isPartner) btn.onclick = choose;
+      var old = pick || [].slice.call(det.querySelectorAll('button')).find(function (b) { return /compañero/i.test(b.textContent); });
+      if (old) old.replaceWith(note); else det.appendChild(note);
+      if (btn) note.after(btn);
+    } else if (!sv.owned[W] && isPartner) {
+      var b3 = mk('Es tu compañero', 'grow'); b3.disabled = true; det.appendChild(b3);
+    } else if (!sv.owned[W] && lineOwned) {   // primera forma sin tener, pero tienes su línea
+      var b2 = mk(nm === '???' ? 'Elegir de compañero' : 'Elegir a ' + nameOf(W), 'gold');
+      b2.onclick = choose;
+      var n2 = el('p', 'sub center psp-basepick', 'Tienes su línea evolutiva: puedes jugar con su primera forma.');
+      det.appendChild(n2); det.appendChild(b2);
+    }
+  });
+
   // ─── Golpear objetos ───
   // El juego solo apunta a rocas, calabazas, etc. cuando no hay ningún enemigo a ~500 px, así que casi nunca las
   // rompe a propósito. Aquí tu Pokémon golpea solo el objeto rompible que tenga al lado (cada 0,45 s), sin dejar de
@@ -1175,6 +1234,7 @@
     hookResumeUi();
     hookEvoAll();
     var st = M.G.state, pl = M.G.player;
+    if (st === 'ui') hookPartnerBase();
     // Partida nueva: solo al empezar de verdad (no al volver de subir de nivel, evolucionar o un evento,
     // que también pasan por otros estados y antes reiniciaban las bayas guardadas y el modo sin fin)
     if (st === 'playing' && (!run || M.G.time + 0.5 < lastT)) { startRun(); applyFov(); }
