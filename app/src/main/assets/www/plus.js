@@ -908,6 +908,30 @@
 
   window.PSPlus = { gachaAll: gachaAll, upgAll: upgAll, stock: function () { return healStock; }, claimAll: claimAll, readyMissions: readyMissions, modules: M, spare: spare, sprint: sprint, failed: failed, endless: endless, cfg: cfg };   // para revisar desde las pruebas
 
+  // ─── Todas las evoluciones a elegir ───
+  // Con varias evoluciones (Eevee, Ralts, Tyrogue…) el juego enseña 3-4 al azar. Aquí salen todas (y sus formas).
+  var evoHooked = false;
+  var hookEvoAll = safe('Todas las evoluciones', function () {
+    if (evoHooked) return;
+    var EV = find(['LEVELS', 'stageAt', 'setLook', 'due']);
+    if (!EV) return;
+    evoHooked = true;
+    var due = EV.due;
+    EV.due = function () {
+      var r = due.apply(this, arguments);
+      if (r && Array.isArray(r.opts) && Array.isArray(r.all) && r.all.length) {
+        var F = find(['RIFT', 'carry', 'setSprite', 'of']), all = [];
+        r.all.forEach(function (d) {
+          all.push(d);
+          try { if (F && F.of) F.of(d, 'stat').filter(function (x) { return x.evo; }).forEach(function (x) { all.push(x.form); }); } catch (e) { /* nada */ }
+        });
+        all = all.filter(function (v, i) { return all.indexOf(v) === i; });
+        if (all.length > r.opts.length) r.opts = all;
+      }
+      return r;
+    };
+  });
+
   // ─── Golpear objetos ───
   // El juego solo apunta a rocas, calabazas, etc. cuando no hay ningún enemigo a ~500 px, así que casi nunca las
   // rompe a propósito. Aquí tu Pokémon golpea solo el objeto rompible que tenga al lado (cada 0,45 s), sin dejar de
@@ -1149,6 +1173,7 @@
     hookGacha();
     hookUpg();
     hookResumeUi();
+    hookEvoAll();
     var st = M.G.state, pl = M.G.player;
     // Partida nueva: solo al empezar de verdad (no al volver de subir de nivel, evolucionar o un evento,
     // que también pasan por otros estados y antes reiniciaban las bayas guardadas y el modo sin fin)
