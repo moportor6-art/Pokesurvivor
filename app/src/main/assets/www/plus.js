@@ -18,7 +18,7 @@
   var LS = 'psplus.';
   function load(k, d) { try { var v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) { /* lleno */ } }
-  var cfg = Object.assign({ power: true, evo: true, berries: true, autoOrbs: true, sprint: true, meter: true, minimap: true, glow: false, fov: 1.15, endlessDefault: false }, load('cfg', {}));
+  var cfg = Object.assign({ power: true, evo: true, berries: true, autoOrbs: true, sprint: true, meter: true, minimap: true, glow: false, fov: 1.15, endlessDefault: false, breakProps: true }, load('cfg', {}));
   function saveCfg() { save('cfg', cfg); }
   var failed = {};
   function safe(name, fn) {
@@ -200,7 +200,15 @@
     spare = {}; healStock = 0; if (window.PSPlus) window.PSPlus.spare = spare;
     try { var sv0 = saveObj(); achAtStart = sv0 && sv0.ach ? Object.keys(sv0.ach) : []; } catch (e) { achAtStart = null; }
     dmgHist = [];
-    run = { at: Date.now(), dex: pl.dex, shiny: !!pl.shiny, name: (pl.mon && (pl.mon.name || pl.mon.n)) || '', endless: endless.on, series: [], lastS: 0 };
+    runId = Date.now();
+    var resumed = !!pendingPlus;
+    if (pendingPlus) {   // partida continuada: sin fin, bayas de repuesto y bayas guardadas como estaban
+      endless.on = !!pendingPlus.endless; endless.nextBoss = pendingPlus.nextBoss || 0;
+      spare = pendingPlus.spare || {}; healStock = pendingPlus.healStock || 0;
+      if (window.PSPlus) window.PSPlus.spare = spare;
+      pendingPlus = null;
+    }
+    run = { at: Date.now(), dex: pl.dex, shiny: !!pl.shiny, name: (pl.mon && (pl.mon.name || pl.mon.n)) || '', endless: endless.on, series: [], lastS: 0, resumed: resumed };
   }
   var sampleRun = safe('Historial', function (pl) {
     if (!run) return;
@@ -314,6 +322,7 @@
       h += opt('meter', 'Medidor de daño', 'Daño de cada movimiento y daño por segundo. Tócalo en partida para encogerlo.');
       h += opt('minimap', 'Minimapa', 'Enemigos (blanco), jefes (rojo), shinies (amarillo) y grietas (morado).');
       h += opt('glow', 'Brillo de poca vida', 'Bordes rojos y latido con menos del 20 % de vida (además del oscurecido del juego).');
+      h += opt('breakProps', 'Golpear objetos', 'Tu Pokémon golpea solo las rocas, calabazas y demás objetos rompibles que tiene al lado, aunque haya enemigos.');
       h += opt('endlessDefault', '∞ Sin fin por defecto', 'Jugar siempre sin fin (sin Juicio a los 30:00). También se puede elegir en cada partida.');
       h += '<div class="psp-fov"><b>Campo de visión</b><small>Ver más mapa alrededor (1× es como el original).</small><div>'
         + [1, 1.15, 1.25, 1.4].map(function (v) { return '<button class="btn small ' + (Math.abs(cfg.fov - v) < 0.01 ? 'gold' : 'ghost') + '" data-a="fov" data-v="' + v + '">' + v + '×</button>'; }).join('') + '</div></div>';
@@ -390,6 +399,8 @@
     '.psp-glow{position:fixed;inset:0;z-index:39;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 30px rgba(255,30,50,.75);transition:opacity .15s}',
     '.psp-inf{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:40;color:#c9a8ff;font-size:12px;font-weight:bold;text-shadow:0 1px 2px #000;pointer-events:none}',
     '.psp-toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:10px;border:2px solid;background:rgba(14,22,56,.92);color:#fff;font-size:14px;transition:opacity .5s;pointer-events:none;text-align:center;max-width:80vw}.psp-toast.out{opacity:0}',
+    '.psp-resume{position:absolute;left:8px;top:8px;z-index:2;padding:5px 11px;border-radius:999px;background:#2fae5a;color:#fff;font-size:12px;font-weight:bold;box-shadow:0 2px 0 #1b6e37;cursor:pointer;white-space:nowrap;animation:psp-pulse 1.6s ease-in-out infinite}',
+    '@keyframes psp-pulse{50%{filter:brightness(1.25)}}.psp-savequit{background:#2fae5a!important;color:#fff!important}',
     '.menu-list [data-go="play"]{position:relative}.psp-endless{position:absolute;right:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:#7b4ae0;color:#fff;font-size:12px;font-weight:bold;box-shadow:0 2px 0 #4a2a9a;cursor:pointer}',
     '.psp-statsbtn{position:relative;cursor:pointer}.psp-plus-tag{position:absolute;right:6px;top:3px;padding:1px 6px;border-radius:6px;background:#7b4ae0;color:#fff;font-size:9px;font-weight:bold}',
     '.psp-pause{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}',
@@ -897,6 +908,236 @@
 
   window.PSPlus = { gachaAll: gachaAll, upgAll: upgAll, stock: function () { return healStock; }, claimAll: claimAll, readyMissions: readyMissions, modules: M, spare: spare, sprint: sprint, failed: failed, endless: endless, cfg: cfg };   // para revisar desde las pruebas
 
+  // ─── Golpear objetos ───
+  // El juego solo apunta a rocas, calabazas, etc. cuando no hay ningún enemigo a ~500 px, así que casi nunca las
+  // rompe a propósito. Aquí tu Pokémon golpea solo el objeto rompible que tenga al lado (cada 0,45 s), sin dejar de
+  // atacar a los enemigos. El golpe usa el tipo y la fuerza de tu mejor ataque.
+  var breakT = -1;
+  var autoBreak = safe('Golpear objetos', function (pl) {
+    if (!cfg.breakProps || !pl || pl.dead || M.G.state !== 'playing') return;
+    var W = find(['nearestBreakable', 'damageProp', 'propsInCircle']);
+    if (!W) return;
+    var N = find(['puppets', 'xpFactor', 'sealOf']);
+    if (N && N.active && !N.isHost) return;   // en grupo lo decide el anfitrión
+    var now = M.G.time;
+    if (now >= breakT && now - breakT < 0.45) return;
+    var best = null, bd = Infinity;
+    W.propsInCircle(pl.x, pl.y, 90 + (pl.r || 0)).forEach(function (p) {
+      if (!p.solid || !p.destructible || !(p.hp > 0) || p.type === 'grass') return;
+      var d = (p.x - pl.x) * (p.x - pl.x) + (p.y - pl.y) * (p.y - pl.y);
+      if (d < bd) { bd = d; best = p; }
+    });
+    if (!best) return;
+    breakT = now;
+    var B = window.PSLocal.game(), mv = null, dmg = 0;
+    (pl.moves || []).forEach(function (m) {
+      var v = (m.dmg || 0) * (m.count || 1) * (pl.atkFor ? pl.atkFor(m) : 1);
+      if (v > dmg) { dmg = v; mv = m; }
+    });
+    dmg = Math.max(8, dmg * 0.6);
+    var col = (mv && B.U && B.U.TYPE_COLOR[mv.type]) || '#ffffff';
+    try {
+      var vis = find(['forMove', 'forType', 'spins']);
+      B.FX.slash(pl.x, pl.y - (pl.bodyH || 20) * 0.5, Math.atan2(best.y - pl.y, best.x - pl.x), Math.sqrt(bd) + (best.r || 8), 1.1, col, vis && mv ? vis.forMove(mv) : undefined);
+    } catch (e) { /* sin efecto visual */ }
+    W.damageProp(best, dmg, col);
+  });
+
+  // ─── Guardar partida y salir / Continuar ───
+  // En la pausa, «Guardar y salir» guarda la partida (tiempo, nivel, ataques con sus mejoras, evolución, objetos,
+  // esferas, bayas, estadísticas, derrotados, monedas recogidas…) y vuelve al menú sin cobrar nada. En el menú,
+  // «▶ Continuar» (dentro de Jugar) la retoma donde estaba, en un mapa nuevo; el premio se cobra entero al final.
+  // Además, si la app se cierra a mitad de partida (Android la mata en segundo plano), se ofrece seguirla.
+  // Los tickets y caramelos ya se cobran al recogerlos, así que no se guardan (no se pagan dos veces).
+  // No se guarda en grupo, en el desafío, en el modo streamer ni durante grietas, Eternatus o el Juicio.
+  var runId = 0, quitting = false, pendingPlus = null;
+  function rsKey(auto) {
+    var s = '';
+    try { s = JSON.parse(localStorage.getItem('ps.session') || '""') || ''; } catch (e) { /* nada */ }
+    return (auto ? 'runauto.' : 'runsave.') + (s || 'local');
+  }
+  function getRS(auto) { return load(rsKey(auto), null); }
+  function setRS(auto, v) { if (v) save(rsKey(auto), v); else try { localStorage.removeItem(LS + rsKey(auto)); } catch (e) { /* nada */ } }
+  function newestRS() {
+    var a = getRS(false), b = getRS(true);
+    if (b && runId && b.runId === runId && M.G && M.G.state !== 'ui' && M.G.state !== 'over') b = null;   // la de esta misma partida
+    return a && b ? (b.at > a.at ? b : a) : a || b;
+  }
+  function commitSave() { try { var S = find(['register', 'login', 'commit']); if (S) S.commit(); } catch (e) { /* nada */ } }
+  var SKIP = {
+    x: 1, y: 1, anim: 1, moves: 1, slots: 1, banned: 1, bind: 1, abil: 1, target: 1, power: 1, epowers: 1, _trail: 1, _trailAt: 1,
+    wornTrail: 1, masterAura: 1, dead: 1, invuln: 1, flash: 1, frozen: 1, svx: 1, svy: 1, _vx: 1, _vy: 1, _px: 1, _py: 1, _fxSeed: 1,
+    manualAim: 1, aim: 1, moveAngle: 1, walking: 1, inLiquid: 1, t1: 1, t10: 1, candy: 1, uid: 1, coopHost: 1, remote: 1, abilId: 1,
+    startDex: 1, startShiny: 1, dex: 1, form: 1, shiny: 1, scale: 1, r: 1, bodyH: 1
+  };
+  function plain(v, d) {
+    if (v == null) return true;
+    var t = typeof v;
+    if (t === 'number') return isFinite(v);
+    if (t === 'string' || t === 'boolean') return true;
+    if (t !== 'object' || d > 6) return false;
+    var p = Object.getPrototypeOf(v);
+    if (p !== Object.prototype && p !== Array.prototype) return false;
+    for (var k in v) if (!plain(v[k], d + 1)) return false;
+    return true;
+  }
+  function copy(v) { return JSON.parse(JSON.stringify(v)); }
+  function cantSave() {
+    var B = window.PSLocal.game(), pl = M.G && M.G.player, st = M.G && M.G.state;
+    if (!pl || st === 'ui' || st === 'over') return 'fuera de una partida';
+    if (pl.dead) return 'con tu Pokémon debilitado';
+    var N = find(['puppets', 'xpFactor', 'sealOf']);
+    if ((N && N.active) || pl.uid) return 'en una partida en grupo';
+    var CH = find(['CONDS', 'monFor', 'prize']);
+    if (CH && CH.active) return 'en el desafío semanal';
+    if (B.Streamer && B.Streamer.on) return 'en el modo streamer';
+    if (M.R && M.R.inArena) return 'dentro de una grieta';
+    if (M.X && (M.X.active || M.X.cinematic)) return 'durante Eternatus';
+    if (M.J && (M.J.active || M.J.fighting || M.J.cinematic)) return 'durante el Juicio';
+    return '';
+  }
+  function snapshot(auto) {
+    var pl = M.G.player, P = {}, sv = saveObj();
+    for (var k in pl) {
+      if (SKIP[k] || typeof pl[k] === 'function') continue;
+      if (plain(pl[k], 0)) P[k] = copy(pl[k]);
+    }
+    var moves = pl.moves.map(function (m) {
+      var o = {};
+      for (var k in m) if (k !== 'def' && k !== 't' && k !== 'castAt' && plain(m[k], 0)) o[k] = copy(m[k]);
+      return o;
+    });
+    return {
+      v: 1, at: Date.now(), auto: !!auto, runId: runId, t: M.G.time, mode: sv && sv.mode,
+      startDex: pl.startDex, startShiny: !!pl.startShiny, dex: pl.dex, form: pl.form || 0, abilId: pl.abilId,
+      skin: (pl.anim && pl.anim.skin) || null, name: (pl.mon && pl.mon.name) || '',
+      P: P, moves: moves, slots: pl.slots.map(function (g) { return g.map(function (m) { return pl.moves.indexOf(m); }); }),
+      active: pl.active, banned: Array.from(pl.banned || []), bind: plain(pl.bind, 0) ? copy(pl.bind) : null,
+      epowers: (pl.epowers || []).filter(function (e) { return plain(e, 0); }).map(copy),
+      plus: { endless: endless.on, nextBoss: endless.nextBoss, spare: copy(spare), healStock: healStock }
+    };
+  }
+  function goMenu() { var F = find(['goMenu', 'afterRun', 'tapToStart']); if (F) F.goMenu(); }
+  function saveAndQuit() {
+    var why = cantSave();
+    if (why) return toast('No se puede guardar ' + why + '.', '#ff6f7d');
+    var pl = M.G.player, sv = saveObj();
+    setRS(false, snapshot(false));
+    setRS(true, null);
+    // Se sale con todo a 0 para que esta salida no pague nada (ni cuente como partida): el premio va al final
+    var runs0 = sv && sv.stats ? sv.stats.runs : null, used0 = sv && sv.pused ? sv.pused[pl.startDex] : undefined;
+    quitting = true; run = null;
+    pl.kills = 0; pl.bosses = 0; pl.coins = 0;
+    M.G.debugTime(0);
+    M.G.quit();
+    endless.on = false;
+    if (sv && sv.stats && runs0 != null) sv.stats.runs = runs0;
+    if (sv && sv.pused) { if (used0 === undefined) delete sv.pused[pl.startDex]; else sv.pused[pl.startDex] = used0; }
+    commitSave();
+    goMenu();
+    if (M.G.state === 'ui') quitting = false;
+    toast('Partida guardada. Sigue con «▶ Continuar» en Jugar.', '#5fe08a');
+  }
+  function applySnap(s) {
+    var pl = M.G.player, B = window.PSLocal.game();
+    var MV = find(['BY_ID', 'instance', 'levelUp']), EV = find(['LEVELS', 'stageAt', 'setLook']);
+    // Forma (evolución, mega de forma, etc.)
+    if (EV && (s.dex !== pl.dex || (s.form || 0) !== (pl.form || 0))) {
+      EV.setLook(pl, s.form || s.dex);
+      if (s.skin && pl.anim) pl.anim.skin = s.skin;
+    }
+    if (s.abilId && pl.setAbility) try { pl.setAbility(s.abilId); } catch (e) { /* nada */ }
+    // Todo lo demás del Pokémon: nivel, experiencia, vida, estadísticas, objetos, bayas, esferas, evolución…
+    Object.keys(s.P).forEach(function (k) { pl[k] = s.P[k]; });
+    // Ataques con su nivel, mejoras y evolución; los grupos (vínculos/sinergias) como estaban
+    var mv = s.moves.map(function (o) {
+      var m = MV && MV.instance(o.id, 1);
+      if (!m) return null;
+      Object.assign(m, o);
+      m.t = 0;
+      return m;
+    });
+    pl.moves = mv.filter(Boolean);
+    pl.slots = s.slots.map(function (g) { return g.map(function (i) { return mv[i]; }).filter(Boolean); }).filter(function (g) { return g.length; });
+    pl.active = Math.max(0, Math.min(s.active || 0, pl.slots.length - 1));
+    pl.banned = new Set(s.banned || []);
+    if (s.bind) pl.bind = s.bind;
+    if (s.epowers && s.epowers.length && B.Power) {
+      s.epowers.forEach(function (e) { try { B.Power.give(pl, e.kind, e.type); } catch (x) { /* nada */ } });
+      (pl.epowers || []).forEach(function (e) { var o = s.epowers.find(function (q) { return q.kind === e.kind; }); if (o) Object.assign(e, o, { on: false }); });
+      if (pl.epowers && pl.epowers.length) pl.power = pl.epowers[0];
+    }
+    pl.t1 = 0; pl.t10 = 0; pl.candy = 0; pl.dead = false;
+    if (!(pl.hp > 0)) pl.hp = 1;
+    // El reloj de la partida: hordas, jefes y grietas siguen desde ese minuto
+    M.G.debugTime(s.t);
+    if (M.S && M.S.resume) M.S.resume(s.t);
+    if (M.R && M.R.debugSkipTo) M.R.debugSkipTo(s.t);
+  }
+  function resumeRun() {
+    var s = newestRS();
+    if (!s || !modules() || M.G.state !== 'ui') return;
+    var sv = saveObj();
+    if (!sv) return;
+    var keep = { partner: sv.partner, partnerShiny: sv.partnerShiny, mode: sv.mode, hadItem: !!(sv.pitem && s.startDex in sv.pitem), item: sv.pitem && sv.pitem[s.startDex] };
+    sv.partner = s.startDex; sv.partnerShiny = s.startShiny;
+    if (s.mode) sv.mode = s.mode;
+    if (sv.pitem) delete sv.pitem[s.startDex];   // el objeto inicial ya va en la partida guardada: no gastar otro
+    endless.armed = !!s.plus.endless;
+    try {
+      M.G.startRun();
+    } finally {
+      sv.partner = keep.partner; sv.partnerShiny = keep.partnerShiny; sv.mode = keep.mode;
+      if (keep.hadItem) { sv.pitem = sv.pitem || {}; sv.pitem[s.startDex] = keep.item; }
+    }
+    if (M.G.state !== 'playing' || !M.G.player) return toast('No se pudo continuar la partida.', '#ff6f7d');
+    try { applySnap(s); } catch (e) { console.error('[Plus] continuar', e); }
+    pendingPlus = s.plus;
+    setRS(s.auto, null);
+    commitSave();
+    lastT = 0; run = null;
+    toast('Partida continuada · ' + fmtT(s.t) + ' · Nv. ' + (M.G.player.level || 1), '#5fe08a');
+  }
+  // Maestría: el juego no cuenta las partidas con el reloj movido; en una continuada se suma aquí, una sola vez
+  var resumedMastery = safe('Continuar (maestría)', function () {
+    var pl = M.G.player, sv = saveObj(), A = find(['addRun', 'addStats', 'runPoints']);
+    if (!pl || !sv || !A) return;
+    var t = M.G.time, rifts = pl.riftsWon || 0;
+    A.addRun(sv, pl.startDex, pl.kills, t);
+    A.addStats(sv, pl.startDex, { r: 1, s: t, k: pl.kills, a: 0, bt: t, ad: 0, l: rifts, e: 0, b: Math.max(0, (pl.bosses || 0) - rifts) });
+    commitSave();
+  });
+  // Guardado automático al irse la app a segundo plano (se borra al volver si la partida sigue viva)
+  document.addEventListener('visibilitychange', function () {
+    try {
+      if (!modules()) return;
+      var alive = M.G.player && M.G.state !== 'ui' && M.G.state !== 'over';
+      if (document.hidden) { if (alive && runId && !cantSave()) setRS(true, snapshot(true)); }
+      else { var a = getRS(true); if (a && a.runId === runId && alive) setRS(true, null); }
+    } catch (e) { /* nada */ }
+  });
+  var hookResumeUi = safe('Guardar y continuar (botones)', function () {
+    var pause = $('#scr-pause .psp-pause');
+    if (pause && !pause.querySelector('.psp-savequit')) {
+      var b = el('button', 'btn psp-savequit', '💾 Guardar y salir');
+      b.addEventListener('click', saveAndQuit);
+      pause.insertBefore(b, pause.firstChild);
+    }
+    var play = $('.menu-list [data-go="play"]');
+    if (!play) return;
+    var s = M.G.state === 'ui' ? newestRS() : null, rb = play.querySelector('.psp-resume');
+    if (s && !rb) {
+      rb = el('span', 'psp-resume', '');
+      rb.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); resumeRun(); }, true);
+      play.appendChild(rb);
+    }
+    if (rb && !s) rb.remove();
+    else if (rb) {
+      var txt = '▶ Continuar ' + fmtT(s.t) + ' · Nv. ' + ((s.P && s.P.level) || 1);
+      if (rb.textContent !== txt) rb.textContent = txt;
+    }
+  });
+
   // ─── Bucle ───
   var lastState = '', lastT = 0;
   var tick = safe('Bucle', function () {
@@ -907,18 +1148,26 @@
     hookDex();
     hookGacha();
     hookUpg();
+    hookResumeUi();
     var st = M.G.state, pl = M.G.player;
     // Partida nueva: solo al empezar de verdad (no al volver de subir de nivel, evolucionar o un evento,
     // que también pasan por otros estados y antes reiniciaban las bayas guardadas y el modo sin fin)
     if (st === 'playing' && (!run || M.G.time + 0.5 < lastT)) { startRun(); applyFov(); }
     if (st === 'playing') lastT = M.G.time;
-    if (st === 'over' && (lastState === 'playing' || lastState === 'paused')) endRun();
+    if (st === 'over' && lastState && lastState !== 'over' && lastState !== 'ui') {
+      if (quitting) { quitting = false; run = null; endless.on = false; }   // «Guardar y salir»: no es el final
+      else {
+        if (run && run.resumed) resumedMastery();
+        setRS(true, null);   // la partida acabó: el guardado automático ya no sirve
+        endRun();
+      }
+    }
     lastState = st;
     var inRun = (st === 'playing' || st === 'paused') && !!pl;
     if (inRun && st === 'playing') { sampleRun(pl); tickEndless(); applyFov(); }
     cardPower(pl);
     hookPickups();
-    if (pl) { hookBerries(pl); eatStock(pl); useSpareHeal(pl); autoOrbs(pl); tickSprint(pl, inRun); drawSpare(inRun); drawEvo(pl, st === 'playing'); drawMeter(pl, st === 'playing'); drawMinimap(pl, st === 'playing'); drawGlow(pl, st === 'playing'); }
+    if (pl) { autoBreak(pl); hookBerries(pl); eatStock(pl); useSpareHeal(pl); autoOrbs(pl); tickSprint(pl, inRun); drawSpare(inRun); drawEvo(pl, st === 'playing'); drawMeter(pl, st === 'playing'); drawMinimap(pl, st === 'playing'); drawGlow(pl, st === 'playing'); }
   });
   document.addEventListener('DOMContentLoaded', function () {
     var s = document.createElement('style');

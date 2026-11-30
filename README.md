@@ -20,6 +20,8 @@ gritos, huevos, arenas, marcos, fotos de perfil y las páginas de guía/Pokédex
   y para el teléfono (`www/plus.js`): **∞ Sin fin** (sin Juicio a los 30:00, hordas cada vez más duras y jefes cada 4 min;
   «Invocar a Arceus» en la pausa), **medidor de daño** por movimiento, **minimapa**, **campo de visión** más amplio,
   **historial de partidas** con gráfica de daño y **récords por Pokémon**. Se configura tocando las estadísticas del menú.
+  También: **golpear objetos** (tu Pokémon rompe solo las rocas, calabazas, etc. que tiene al lado, aunque haya enemigos) y
+  **💾 Guardar y salir** en la pausa, con **▶ Continuar** en Jugar (también si Android cierra la app a mitad de partida).
   Si una actualización del juego rompe alguna mejora, esa se apaga sola y el juego sigue normal.
 - **🌱 Mundo generado** (0.3, `www/mundos.js` + `www/worldgen.js` del repo [worldgen](https://github.com/moportor6-art/worldgen)):
   botón en el menú. Con él activado, la partida rota entre 4 biomas nuevos (Playa Coral, Pantano Niebla, Ruinas del
