@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PokéSurvivor – Juego Pokémon gratis online estilo Survivor.io</title>
 <meta name="description" content="Sobrevive a hordas de Pokémon con tu compañero en este fan game gratis para navegador y móvil: 1025 Pokémon, shinies, legendarios y cooperativo con amigos. Sin descargas ni anuncios.">
+
 <link rel="canonical" href="https://pokesurvivor.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0a1430">
@@ -26,6 +27,7 @@
 <meta name="twitter:description" content="Fan game gratis para navegador y móvil, con cooperativo hasta 4. Sin descargas ni anuncios.">
 <meta name="twitter:image" content="https://pokesurvivor.com/assets/og-image.jpg">
 <meta name="ps-pages" content="1">
+
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
@@ -39,6 +41,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preload" href="assets/fonts/PixelifyPS-400.ttf?v=2" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/PixelifyPS-700.ttf?v=2" as="font" type="font/ttf" crossorigin>
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -83,8 +86,9 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=b565990bf9">
-<script src="js/core/locales.js?v=bf724a6e54"></script>
+
+<link rel="stylesheet" href="css/style.css?v=63bf99f496">
+<script src="js/core/locales.js?v=aee38f67cd"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -245,6 +249,44 @@
   </div>
 </section>
 
+<section id="scr-codenews" class="scr dim hidden">
+  <div class="box codenews-box" role="dialog" aria-labelledby="codenews-title">
+    <div class="codenews-top">
+      <canvas class="codenews-mon" data-dex="25" width="84" height="84"></canvas>
+      <canvas class="codenews-mon big" data-dex="151" width="108" height="108"></canvas>
+      <canvas class="codenews-mon" data-dex="133" width="84" height="84"></canvas>
+    </div>
+    <p class="codenews-tag normal-only">¡Novedad!</p>
+    <p class="codenews-tag promo-only">¡Promo de 24 horas!</p>
+    <h2 id="codenews-title" class="normal-only">Ahora hay códigos de regalo</h2>
+    <h2 class="promo-only">Códigos por cada 100 suscriptores</h2>
+    <p class="codenews-lead promo-only">Durante 24 horas, por cada 100 suscriptores nuevos en el canal de YouTube (empezamos en 10.000), mi moderador pondrá un código en el Discord y otro en el foro.</p>
+    <p class="codenews-timer promo-only"><span data-ico="clock" data-size="18"></span><span id="codenews-left"></span></p>
+    <p class="codenews-lead">Canjéalos y el premio va directo a tu partida: Pokémon (también shiny), tickets, monedas, skins…</p>
+    <p class="codenews-path"><span data-ico="gear" data-size="18"></span><span>Ajustes → Códigos</span></p>
+    <div class="codenews-ways promo-only">
+      <a class="codenews-way yt" id="codenews-pyt" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="yt"></span><b>Suscríbete al canal</b><small>Cada 100 suscriptores nuevos, dos códigos más.</small></a>
+      <a class="codenews-way dc" id="codenews-pdc" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="discord"></span><b>Código en el Discord</b><small>Mi moderador lo publica en el Discord.</small></a>
+      <a class="codenews-way fo" id="codenews-pfo" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="chat"></span><b>Código en el foro</b><small>Y otro en el foro de la comunidad.</small></a>
+    </div>
+    <div class="codenews-ways normal-only">
+      <a class="codenews-way yt" id="codenews-yt" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="yt"></span><b>Mis vídeos de YouTube</b><small>Algunos vídeos esconden un código: atento a la pantalla.</small></a>
+      <a class="codenews-way dc" id="codenews-tour" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="trophy"></span><b>Torneos de Discord</b><small>Premios en códigos para los que mejor queden.</small></a>
+      <a class="codenews-way dc" id="codenews-gift" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="discord"></span><b>Sorteos de Discord</b><small>Entra en el Discord y participa: el ganador se lleva el código.</small></a>
+    </div>
+    <div class="row codenews-btns">
+      <button class="btn gold grow" id="codenews-go">Canjear un código</button>
+      <button class="btn small ghost" id="codenews-close">Ahora no</button>
+    </div>
+  </div>
+</section>
+
 <section id="scr-recover" class="scr dim hidden">
   <div class="box" style="width:min(440px,100%)">
     <h2>¿Te da miedo perder tu cuenta?</h2>
@@ -282,6 +324,7 @@
       <button class="gen-tab" data-t="ctl">Controles</button>
       <button class="gen-tab" data-t="a11y">Accesibilidad</button>
       <button class="gen-tab" data-t="acc">Cuenta</button>
+            <button class="gen-tab" data-t="codes">Códigos</button>
             <button class="gen-tab off" data-t="streamer">Streamer</button>
       <button class="gen-tab" data-t="guides">Guías</button>
       <button class="gen-tab" data-t="about">Acerca de</button>
@@ -353,7 +396,8 @@
       <h1>PokéSurvivor</h1>
       <p>PokéSurvivor necesita JavaScript para funcionar. Actívalo para jugar.</p>
       <p>Fan game gratuito de supervivencia con 1025 Pokémon de las 9 regiones: elige tu compañero, sobrevive a las hordas, evoluciona tus ataques, enfréntate a legendarios y juega en cooperativo con hasta 4 amigos.</p>
-      <p><a href="guia/">Guía del juego</a> · <a href="pokedex/">Pokédex: todos los Pokémon jugables</a></p>    </div>
+      <p><a href="guia/">Guía del juego</a> · <a href="pokedex/">Pokédex: todos los Pokémon jugables</a></p>
+    </div>
   </div>
 </noscript>
 
@@ -740,6 +784,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=c85b135cc1"></script>
+<script defer src="js/app.min.js?v=66ec277ad8"></script>
 </body>
 </html>

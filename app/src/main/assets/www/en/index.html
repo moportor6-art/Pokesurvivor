@@ -83,8 +83,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=b565990bf9">
-<script src="js/core/locales.js?v=bf724a6e54"></script>
+<link rel="stylesheet" href="css/style.css?v=63bf99f496">
+<script src="js/core/locales.js?v=aee38f67cd"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -245,6 +245,44 @@
   </div>
 </section>
 
+<section id="scr-codenews" class="scr dim hidden">
+  <div class="box codenews-box" role="dialog" aria-labelledby="codenews-title">
+    <div class="codenews-top">
+      <canvas class="codenews-mon" data-dex="25" width="84" height="84"></canvas>
+      <canvas class="codenews-mon big" data-dex="151" width="108" height="108"></canvas>
+      <canvas class="codenews-mon" data-dex="133" width="84" height="84"></canvas>
+    </div>
+    <p class="codenews-tag normal-only">¡Novedad!</p>
+    <p class="codenews-tag promo-only">¡Promo de 24 horas!</p>
+    <h2 id="codenews-title" class="normal-only">Ahora hay códigos de regalo</h2>
+    <h2 class="promo-only">Códigos por cada 100 suscriptores</h2>
+    <p class="codenews-lead promo-only">Durante 24 horas, por cada 100 suscriptores nuevos en el canal de YouTube (empezamos en 10.000), mi moderador pondrá un código en el Discord y otro en el foro.</p>
+    <p class="codenews-timer promo-only"><span data-ico="clock" data-size="18"></span><span id="codenews-left"></span></p>
+    <p class="codenews-lead">Canjéalos y el premio va directo a tu partida: Pokémon (también shiny), tickets, monedas, skins…</p>
+    <p class="codenews-path"><span data-ico="gear" data-size="18"></span><span>Ajustes → Códigos</span></p>
+    <div class="codenews-ways promo-only">
+      <a class="codenews-way yt" id="codenews-pyt" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="yt"></span><b>Suscríbete al canal</b><small>Cada 100 suscriptores nuevos, dos códigos más.</small></a>
+      <a class="codenews-way dc" id="codenews-pdc" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="discord"></span><b>Código en el Discord</b><small>Mi moderador lo publica en el Discord.</small></a>
+      <a class="codenews-way fo" id="codenews-pfo" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="chat"></span><b>Código en el foro</b><small>Y otro en el foro de la comunidad.</small></a>
+    </div>
+    <div class="codenews-ways normal-only">
+      <a class="codenews-way yt" id="codenews-yt" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="yt"></span><b>Mis vídeos de YouTube</b><small>Algunos vídeos esconden un código: atento a la pantalla.</small></a>
+      <a class="codenews-way dc" id="codenews-tour" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="trophy"></span><b>Torneos de Discord</b><small>Premios en códigos para los que mejor queden.</small></a>
+      <a class="codenews-way dc" id="codenews-gift" target="_blank" rel="noopener">
+        <span class="codenews-ico" data-ico="discord"></span><b>Sorteos de Discord</b><small>Entra en el Discord y participa: el ganador se lleva el código.</small></a>
+    </div>
+    <div class="row codenews-btns">
+      <button class="btn gold grow" id="codenews-go">Canjear un código</button>
+      <button class="btn small ghost" id="codenews-close">Ahora no</button>
+    </div>
+  </div>
+</section>
+
 <section id="scr-recover" class="scr dim hidden">
   <div class="box" style="width:min(440px,100%)">
     <h2>¿Te da miedo perder tu cuenta?</h2>
@@ -282,6 +320,7 @@
       <button class="gen-tab" data-t="ctl">Controles</button>
       <button class="gen-tab" data-t="a11y">Accesibilidad</button>
       <button class="gen-tab" data-t="acc">Cuenta</button>
+            <button class="gen-tab" data-t="codes">Códigos</button>
             <button class="gen-tab off" data-t="streamer">Streamer</button>
       <button class="gen-tab" data-t="guides">Guías</button>
       <button class="gen-tab" data-t="about">Acerca de</button>
@@ -740,6 +779,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=c85b135cc1"></script>
+<script defer src="js/app.min.js?v=66ec277ad8"></script>
 </body>
 </html>
