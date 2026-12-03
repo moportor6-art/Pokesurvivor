@@ -87,8 +87,8 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=63bf99f496">
-<script src="js/core/locales.js?v=aee38f67cd"></script>
+<link rel="stylesheet" href="css/style.css?v=4bf7a177d1">
+<script src="js/core/locales.js?v=b3aecd705a"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -188,7 +188,13 @@
         <a id="menu-forum" class="menu-forum" href="comunidad/" target="_blank" rel="noopener" title="Abre la comunidad en otra pestaña">
       <span class="mf-ico" id="menu-forum-ico"></span><span class="mf-t">Foro<small>Builds, sugerencias y wiki</small></span><b class="mf-n hidden" id="menu-forum-n"></b>
     </a>
-        <button id="menu-twitch" class="menu-twitch off" type="button">
+            <button id="menu-advent" class="menu-advent hidden" type="button">
+      <span class="ma-lights" aria-hidden="true"></span>
+      <span class="ma-gift"><img class="pix" alt="" draggable="false"></span>
+      <span class="ma-t"><span class="ma-h">Calendario de adviento</span><span class="ma-s"></span><small id="menu-advent-sub"></small></span>
+      <b class="ma-n hidden">¡Hoy!</b>
+    </button>
+    <button id="menu-twitch" class="menu-twitch off" type="button">
       <span class="mt-ico" id="menu-twitch-ico"></span><span class="mt-t" id="menu-twitch-t"></span>
     </button>
   </div>
@@ -286,6 +292,17 @@
     </div>
   </div>
 </section>
+
+<section id="scr-advent" class="scr dim hidden">
+  <canvas class="cal-sky" id="cal-sky" aria-hidden="true"></canvas>
+  <button class="btn small ghost cal-close" id="cal-close" type="button">Cerrar</button>
+  <div class="cal-wrap" role="dialog" aria-labelledby="cal-title">
+    <div class="cal-sign"><h2 id="cal-title">Calendario de adviento</h2><p class="cal-sub" id="cal-sub"></p></div>
+    <div class="cal-rack" id="cal-rack"><canvas class="cal-bird" id="cal-bird" aria-hidden="true"></canvas><div class="cal-grid" id="cal-grid"></div></div>
+    <div class="cal-foot"><div class="cal-legend" id="cal-legend"></div><p class="cal-next" id="cal-next"></p></div>
+  </div>
+</section>
+<div id="cal-flood" class="cal-flood hidden" aria-hidden="true"></div>
 
 <section id="scr-recover" class="scr dim hidden">
   <div class="box" style="width:min(440px,100%)">
@@ -784,6 +801,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=66ec277ad8"></script>
+<script defer src="js/app.min.js?v=2ccc320986"></script>
 </body>
 </html>

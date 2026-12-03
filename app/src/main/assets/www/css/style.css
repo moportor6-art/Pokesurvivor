@@ -2300,3 +2300,309 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   .codenews-mon { width: 60px; height: 60px; } .codenews-mon.big { width: 76px; height: 76px; }
   .codenews-box h2 { font-size: 22px; }
 }
+
+/* ====== Calendario de adviento (2-12-2026; js/ui/adviento-ui.js, adviento-ui/caja.js y adviento-ui/escena.js) ======
+ * Elegido por el dueño: puertas de adviento en un tablero de madera nevado, la rareza de cada día a la vista (el papel de cada
+ * puerta es el de su caja), el botón en el sitio de «Juega con tu comunidad» y la caja traída por Delibird. */
+
+/* ---------- el botón del menú: rojo de Navidad, con nieve encima, luces y la caja de hoy ---------- */
+.menu-advent { position: relative; display: flex; align-items: center; gap: 10px; margin: 18px auto 0; width: min(100%, 360px); padding: 16px 14px 10px;
+  cursor: pointer; font: inherit; color: #fff; text-align: left; text-shadow: 2px 2px 0 #3d0610;
+  background: radial-gradient(circle at 20% 62%, rgba(255,226,150,.3), rgba(255,226,150,0) 40%),
+              radial-gradient(circle, rgba(255,255,255,.22) 0 1px, transparent 1.6px) 0 0 / 15px 15px,
+              radial-gradient(circle, rgba(255,255,255,.14) 0 1px, transparent 1.6px) 7px 8px / 23px 19px,
+              linear-gradient(180deg, #d3283f, #7c0d21);
+  border: 3px solid #fff; border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px #ffd23f, 0 10px 26px rgba(0,0,0,.45); transition: transform .08s, filter .12s; }
+.menu-advent.hidden { display: none; }
+/* Nieve encima del botón: en píxeles (G.AdventArt.snow, que pone --snow y --snowpx), cae un poco por los lados. */
+.menu-advent::before { content: ''; position: absolute; z-index: 1; pointer-events: none; left: calc(-3 * var(--snowpx, 2px)); right: calc(-3 * var(--snowpx, 2px));
+  top: calc(-8 * var(--snowpx, 2px)); height: calc(17 * var(--snowpx, 2px)); background: var(--snow) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,.3)); }
+.ma-lights { position: absolute; left: 12px; right: 12px; top: 5px; display: flex; justify-content: space-between; pointer-events: none; z-index: 2; }
+.ma-lights i, .cal-lights i { --c: #ff4b5c; position: relative; width: 7px; height: 10px; border-radius: 45% 45% 50% 50%; background: var(--c);
+  box-shadow: 0 0 6px 1px var(--c); animation: cal-blink 1.6s steps(1) infinite; animation-delay: calc(var(--i) * -.4s); }
+.ma-lights i::before, .cal-lights i::before { content: ''; position: absolute; left: 1px; right: 1px; top: -3px; height: 3px; background: #23361f; border-radius: 1px; }
+.ma-lights i:nth-child(4n+2), .cal-lights i:nth-child(4n+2) { --c: #ffd23f; }
+.ma-lights i:nth-child(4n+3), .cal-lights i:nth-child(4n+3) { --c: #4fd67a; }
+.ma-lights i:nth-child(4n+4), .cal-lights i:nth-child(4n+4) { --c: #4fb4ff; }
+@keyframes cal-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .3; box-shadow: none; } }
+.ma-gift { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 76px; height: 88px; animation: ma-bob 2.6s ease-in-out infinite; }
+.ma-gift::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, var(--rc, #ffcb3d), transparent 66%); opacity: .5; animation: ma-halo 2.6s ease-in-out infinite; }
+.ma-gift img { position: relative; width: 76px; height: 88px; image-rendering: pixelated; transform-origin: 50% 100%; }
+.menu-advent.pending .ma-gift img { animation: ma-wiggle 2.8s ease-in-out infinite; }
+@keyframes ma-bob { 50% { transform: translateY(-4px); } }
+@keyframes ma-halo { 50% { opacity: .85; transform: scale(1.08); } }
+@keyframes ma-wiggle { 0%, 70%, 100% { transform: none; } 74% { transform: rotate(-9deg); } 79% { transform: rotate(7deg); } 84% { transform: rotate(-5deg); } 89% { transform: rotate(3deg); } }
+.ma-t { position: relative; display: flex; flex-direction: column; min-width: 0; line-height: 1.05; }
+.ma-h { font-size: 22px; font-weight: 700; color: var(--gold); }
+.ma-s { display: none; }
+.ma-t small { margin-top: 5px; font-size: 14px; color: #ffe4e8; }
+.ma-t small b { font-weight: 700; text-shadow: 1px 1px 0 #3d0610, 0 0 8px rgba(0,0,0,.4); }
+.ma-n { position: absolute; top: -14px; right: -10px; z-index: 3; padding: 1px 9px; border-radius: 10px; background: linear-gradient(#ffe37a, #f0a31e); border: 2px solid #fff;
+  color: #3a2300; font-size: 13px; text-shadow: none; box-shadow: 0 2px 0 rgba(0,0,0,.35); animation: ma-badge 1.1s ease-in-out infinite; }
+@keyframes ma-badge { 50% { transform: scale(1.12) rotate(-4deg); } }
+@media (hover: hover) { .menu-advent:hover { filter: brightness(1.12); transform: translateY(-2px); } }
+.menu-advent:active { transform: translateY(1px); }
+.menu-advent:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* PC: fijo encima del foro, del mismo ancho (si está el del modo streamer, éste sube encima de los dos). */
+@media (min-width: 761px) and (min-height: 521px) {
+  /* (La caja asoma por encima del botón, sobre la nieve, como una pegatina; el texto, a su lado.) */
+  #scr-menu .menu-advent { position: fixed; right: 16px; z-index: 2; margin: 0; width: max(calc(250 * var(--u)), 210px);
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + max(calc(96 * var(--u)), 76px) + 20px);
+    height: max(calc(118 * var(--u)), 96px); padding: max(calc(18 * var(--u)), 16px) calc(12 * var(--u)) calc(8 * var(--u)) max(calc(104 * var(--u)), 86px); }
+  #scr-menu .ma-gift { position: absolute; z-index: 2; left: calc(8 * var(--u)); bottom: calc(6 * var(--u)); }
+  #scr-menu .ma-gift, #scr-menu .ma-gift img { width: max(calc(91 * var(--u)), 76px); height: max(calc(105 * var(--u)), 88px); }
+  #scr-menu .ma-h { font-size: max(calc(24 * var(--u)), 19px); }
+  #scr-menu .ma-t small { font-size: max(calc(15 * var(--u)), 12px); }
+  #scr-menu.has-adv .menu-twitch { bottom: calc(max(18px, env(safe-area-inset-bottom)) + max(calc(96 * var(--u)), 76px) + 20px + max(calc(118 * var(--u)), 96px) + 18px); }
+}
+/* Móvil en horizontal: al lado del Foro (la mitad cada uno). */
+@media (max-height: 520px) {
+  #scr-menu.has-adv .menu-forum { width: calc(min(calc(100% - 24px), 230px) / 2 - 4px); margin-left: calc(min(calc(100% - 24px), 230px) / 2 + 4px); }
+  #scr-menu.has-adv .mf-t small { display: none; }
+  #scr-menu .menu-advent { grid-column: 2; grid-row: 1; align-self: end; justify-self: center; z-index: 1; margin: 0 calc(min(calc(100% - 24px), 230px) / 2 + 4px) 0 0;
+    width: calc(min(calc(100% - 24px), 230px) / 2 - 4px); height: clamp(36px, 11vh, 46px); padding: 2px 6px; gap: 4px; border-width: 2px; overflow: visible; }
+  #scr-menu .menu-advent::before { top: calc(-6 * var(--snowpx, 2px)); height: calc(13 * var(--snowpx, 2px)); }
+  #scr-menu .ma-lights { display: none; }
+  #scr-menu .ma-gift, #scr-menu .ma-gift img { width: 29px; height: 34px; }
+  #scr-menu .ma-h, #scr-menu .ma-t small { display: none; }
+  #scr-menu .ma-s { display: block; font-size: 16px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  #scr-menu .ma-n { top: -10px; right: -7px; padding: 0 5px; font-size: 9px; }
+}
+
+/* ---------- la ventana: regalos en estantes delante de la noche nevada (rehecha el 2-12-2026: el dueño eligió «regalos
+ * en estantes» y «noche nevada»). La noche, el estante y sus luces van en el lienzo #cal-sky (js/ui/adviento-ui.js); los
+ * regalos, encima, en el DOM. Todo mide en --u: un píxel del dibujo (--k, que pone el JS). ---------- */
+#scr-advent { --k: 3; --u: calc(var(--k) * 1px); z-index: 45; padding: 8px; background: #050a1e; overflow: hidden; }
+#scr-advent::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .75;
+  background-image: radial-gradient(circle, rgba(255,255,255,.85) 0 1.5px, transparent 2px), radial-gradient(circle, rgba(255,255,255,.6) 0 1px, transparent 1.5px),
+                    radial-gradient(circle, rgba(255,255,255,.45) 0 2px, transparent 2.5px);
+  background-size: 170px 170px, 110px 130px, 260px 240px; animation: cal-snow 14s linear infinite; }
+@keyframes cal-snow { to { background-position: 40px 170px, -20px 260px, 30px 240px; } }
+.cal-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.cal-close { position: absolute; z-index: 5; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); background: rgba(8,12,34,.7); }
+.cal-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; max-width: 100%; text-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+/* El cartel de madera, con nieve y el texto de hoy; se apoya en la guirnalda. */
+.cal-sign { position: relative; z-index: 2; max-width: calc(100vw - 150px); margin-bottom: calc(-3 * var(--u)); padding: 10px 30px 9px; text-align: center;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.09) 0 2px, transparent 2px 9px), repeating-linear-gradient(90deg, rgba(255,230,190,.05) 0 1px, transparent 1px 31px),
+              linear-gradient(180deg, #a06a3b, #6b4222);
+  border: 3px solid #3a2210; border-radius: 10px; box-shadow: 0 0 0 2px #120a04, inset 0 0 0 2px #c99158, inset 0 -4px 0 rgba(0,0,0,.25), 0 10px 22px rgba(0,0,0,.5); }
+.cal-sign::before { content: ''; position: absolute; pointer-events: none; left: calc(-3 * var(--snowpx, 2px)); right: calc(-3 * var(--snowpx, 2px));
+  top: calc(-8 * var(--snowpx, 2px)); height: calc(17 * var(--snowpx, 2px)); background: var(--snow) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+#scr-advent.enter .cal-sign { animation: cal-sign .7s cubic-bezier(.25,1.4,.5,1) both; }
+@keyframes cal-sign { from { transform: translateY(-140px) rotate(-5deg); opacity: 0; } }
+.cal-sign h2 { margin: 0; font-size: clamp(16px, calc(10 * var(--u)), 40px); color: #ffe37a; letter-spacing: 1px; white-space: nowrap; text-shadow: 2px 2px 0 #3a1a06, 0 0 14px rgba(255,210,63,.4); }
+.cal-sub { margin: 3px 0 0; font-size: clamp(11px, calc(5 * var(--u)), 20px); color: #fff2de; }
+.cal-sub b { font-weight: 700; text-shadow: 1px 1px 0 #2a1204, 0 0 8px rgba(0,0,0,.5); }
+.cal-rack { position: relative; flex: 0 0 auto; }
+.cal-bird { position: absolute; z-index: 1; pointer-events: none; image-rendering: pixelated; }
+.cal-grid { position: absolute; left: calc(9 * var(--u)); top: calc(7 * var(--u)); display: flex; flex-direction: column; row-gap: calc(12 * var(--u)); }
+.cal-shelf { display: flex; column-gap: calc(4 * var(--u)); }
+
+/* ---------- cada regalo: la caja de su rareza, de pie en la tabla, con una etiqueta con el día ---------- */
+.cal-gift { position: relative; flex: 0 0 auto; width: calc(46 * var(--u)); height: calc(48 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: #fff; -webkit-tap-highlight-color: transparent; }
+#scr-advent.enter .cal-gift { animation: cal-gin .5s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: calc(.25s + var(--i) * 24ms); }
+@keyframes cal-gin { from { transform: translateY(calc(-14 * var(--u))) scale(.4); opacity: 0; } }
+.cal-gift:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
+.cal-box { position: absolute; z-index: 1; left: 50%; bottom: 0; width: calc(38 * var(--u)); height: calc(44 * var(--u)); margin-left: calc(-19 * var(--u));
+  image-rendering: pixelated; transform-origin: 50% 100%; transition: transform .15s ease-out, filter .15s; }
+/* La etiqueta del día (de cartón, con su agujero), metida en la esquina de la caja. */
+.cal-num { position: absolute; z-index: 3; left: calc(50% + 6 * var(--u)); bottom: calc(3 * var(--u)); display: flex; align-items: center; justify-content: center;
+  min-width: calc(13 * var(--u)); height: calc(9.5 * var(--u)); padding: 0 calc(1.6 * var(--u)) 0 calc(3.6 * var(--u)); box-sizing: border-box;
+  background: linear-gradient(#fffaf0, #efdcb2); color: #a3182e; border: max(1px, calc(.75 * var(--u))) solid #5a2a12;
+  border-radius: calc(1.2 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u)) calc(1.2 * var(--u));
+  font-size: calc(6.6 * var(--u)); font-weight: 700; line-height: 1; text-shadow: none; transform: rotate(-9deg); transform-origin: 0 50%;
+  box-shadow: 0 calc(.8 * var(--u)) 0 rgba(0,0,0,.35); transition: opacity .2s; }
+.cal-up { position: absolute; right: calc(-2.4 * var(--u)); top: calc(-3.4 * var(--u)); width: calc(4.4 * var(--u)); height: calc(4 * var(--u));
+  background: #ffd23f; clip-path: polygon(50% 0, 100% 62%, 70% 62%, 70% 100%, 30% 100%, 30% 62%, 0 62%); filter: drop-shadow(0 1px 0 #5a2a12); animation: cal-upb 1.4s ease-in-out infinite; }
+@keyframes cal-upb { 50% { transform: translateY(calc(-.8 * var(--u))); } }
+.cal-num::before { content: ''; position: absolute; left: calc(1.1 * var(--u)); top: 50%; width: calc(1.4 * var(--u)); height: calc(1.4 * var(--u)); margin-top: calc(-.7 * var(--u));
+  border-radius: 50%; background: #5a2a12; }
+/* Aún no: con nieve encima (en el dibujo) y algo apagada; al pasar por encima, asoma. */
+.cal-gift.is-locked .cal-box { filter: brightness(.84) saturate(.9); }
+@media (hover: hover) { .cal-gift.is-locked:hover .cal-box { transform: translateY(calc(-1.5 * var(--u))) rotate(-3deg); filter: none; } }
+/* Hoy: un foco desde arriba, halo de su color, se mueve sola, «¡Hoy!» y destellos. */
+.cal-gift.is-today { z-index: 2; }
+.cal-beam { position: absolute; left: 50%; bottom: calc(-1 * var(--u)); width: calc(60 * var(--u)); height: calc(66 * var(--u)); margin-left: calc(-30 * var(--u)); pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,250,220,0), rgba(255,246,210,.34)); clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%); animation: cal-beam 2.6s ease-in-out infinite; }
+@keyframes cal-beam { 50% { opacity: .6; } }
+.cal-halo { position: absolute; left: 50%; bottom: calc(-3 * var(--u)); width: calc(64 * var(--u)); height: calc(54 * var(--u)); margin-left: calc(-32 * var(--u)); pointer-events: none;
+  border-radius: 50%; background: radial-gradient(closest-side, var(--rc), transparent); opacity: .6; animation: cal-halo 1.6s ease-in-out infinite; }
+@keyframes cal-halo { 50% { opacity: .95; transform: scale(1.1); } }
+.cal-gift.is-today .cal-box { animation: cal-wig 2.4s ease-in-out infinite; }
+@keyframes cal-wig { 0%, 62%, 100% { transform: none; } 66% { transform: translateY(calc(-3 * var(--u))) rotate(-7deg); } 72% { transform: rotate(6deg); }
+  78% { transform: translateY(calc(-1.5 * var(--u))) rotate(-4deg); } 84% { transform: rotate(2deg); } }
+@media (hover: hover) { .cal-gift.is-today:hover .cal-box { animation: none; transform: translateY(calc(-2 * var(--u))) scale(1.06); filter: brightness(1.15); } }
+.cal-today { position: absolute; z-index: 4; left: 50%; top: calc(-6 * var(--u)); padding: calc(.7 * var(--u)) calc(3 * var(--u)); white-space: nowrap;
+  background: linear-gradient(#ff6074, #c41e3a); border: max(1px, calc(.7 * var(--u))) solid #fff; border-radius: calc(3 * var(--u)); box-shadow: 0 2px 0 rgba(0,0,0,.4);
+  font-size: max(10px, calc(5.6 * var(--u))); line-height: 1.1; color: #fff; text-shadow: 1px 1px 0 #5e0a18; transform: translateX(-50%); animation: cal-tbob 1.1s ease-in-out infinite; }
+@keyframes cal-tbob { 50% { transform: translateX(-50%) translateY(calc(-1.5 * var(--u))) rotate(-3deg); } }
+.cal-sparks, .cal-glit { position: absolute; inset: calc(-3 * var(--u)); z-index: 4; pointer-events: none; }
+.cal-sparks i, .cal-glit i { position: absolute; width: calc(4 * var(--u)); height: calc(4 * var(--u)); background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: cal-spark 1.8s ease-in-out infinite; }
+.cal-sparks i:nth-child(1) { left: 6%; top: 40%; }
+.cal-sparks i:nth-child(2) { right: 8%; top: 22%; animation-delay: -.6s; }
+.cal-sparks i:nth-child(3) { right: 26%; bottom: 8%; animation-delay: -1.2s; }
+@keyframes cal-spark { 0%, 100% { transform: scale(0) rotate(0); } 50% { transform: scale(1) rotate(45deg); } }
+/* El 24: brillitos dorados siempre. */
+.cal-glit i { background: #fff1a8; width: calc(3 * var(--u)); height: calc(3 * var(--u)); animation-duration: 2.2s; }
+.cal-glit i:nth-child(1) { left: 12%; top: 18%; }
+.cal-glit i:nth-child(2) { right: 12%; top: 30%; animation-delay: -.55s; }
+.cal-glit i:nth-child(3) { left: 22%; bottom: 22%; animation-delay: -1.1s; }
+.cal-glit i:nth-child(4) { right: 30%; top: 6%; animation-delay: -1.65s; }
+/* Pasó sin abrirla: dentro de un bloque de hielo (en el dibujo), la etiqueta escarchada. */
+.cal-gift.is-missed .cal-num { background: linear-gradient(#eef4fc, #c3d0e4); color: #50607a; border-color: #34425a; }
+.cal-gift.is-missed .cal-box { filter: drop-shadow(0 0 calc(2 * var(--u)) rgba(170,220,255,.45)); }
+/* Abierta: la caja abierta y, encima, lo que salió (flotando, con la luz de su rareza). */
+.cal-prize { position: absolute; z-index: 2; left: 50%; bottom: calc(17 * var(--u)); display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  transform: translateX(-50%); animation: cal-float 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -170ms); }
+.cal-prize::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 55%; width: calc(36 * var(--u)); height: calc(30 * var(--u));
+  transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, var(--rc), transparent); opacity: .5; }
+@keyframes cal-float { 50% { transform: translateX(-50%) translateY(calc(-1.5 * var(--u))); } }
+.cal-mon { display: block; width: calc(44 * var(--u)); height: calc(30 * var(--u)); image-rendering: pixelated; }
+.cal-prize.is-mon { bottom: calc(18 * var(--u)); }
+.cal-shiny { position: absolute; right: calc(6 * var(--u)); top: 0; }
+.cal-shiny img { width: calc(7 * var(--u)) !important; height: auto !important; }
+.cal-skin { position: absolute; right: calc(5 * var(--u)); top: 0; filter: drop-shadow(0 0 calc(1.2 * var(--u)) var(--rc)); }
+.cal-skin img { width: calc(7 * var(--u)) !important; height: auto !important; }
+.cal-prize.is-marco { bottom: calc(18 * var(--u)); }
+.cal-marco { width: calc(26 * var(--u)); height: calc(26 * var(--u)); image-rendering: pixelated; filter: drop-shadow(0 calc(.8 * var(--u)) 0 rgba(0,0,0,.45)); }
+.cal-prize .cal-ico { width: calc(17 * var(--u)) !important; height: auto !important; image-rendering: pixelated; filter: drop-shadow(0 calc(.8 * var(--u)) 0 rgba(0,0,0,.45)); }
+.cal-prize.is-ico { bottom: calc(20 * var(--u)); }
+.cal-amt { margin-top: calc(-1 * var(--u)); padding: 0 calc(1.8 * var(--u)); border: max(1px, calc(.6 * var(--u))) solid var(--rc); border-radius: calc(2.4 * var(--u));
+  background: rgba(8,12,34,.85); font-size: max(10px, calc(5.4 * var(--u))); font-weight: 700; line-height: 1.3; color: #fff; text-shadow: 1px 1px 0 #000; }
+/* Sin poder abrirla: se mueve un poco (la abierta: el premio da un salto). */
+.cal-gift.nope:not(.is-done) .cal-box { animation: cal-nope .4s ease-out; }
+.cal-gift.nope.is-done .cal-prize { animation: cal-hop .4s ease-out; }
+@keyframes cal-nope { 20% { transform: rotate(-8deg); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
+@keyframes cal-hop { 40% { transform: translateX(-50%) translateY(calc(-5 * var(--u))); } }
+/* Abriendo la de hoy: tiembla cada vez más y se llena de luz. */
+.cal-gift.opening .cal-box { animation: cal-shake .6s ease-in both; }
+@keyframes cal-shake { 0% { transform: none; } 15% { transform: rotate(-10deg); } 30% { transform: rotate(9deg); } 45% { transform: rotate(-8deg) scale(1.05); }
+  60% { transform: rotate(7deg) scale(1.1); filter: brightness(1.6); } 80% { transform: scale(1.2); filter: brightness(2.6) drop-shadow(0 0 12px #fff); }
+  100% { transform: scale(1.3) translateY(-6%); filter: brightness(4) drop-shadow(0 0 20px #fff); } }
+.cal-gift.opening .cal-halo { animation: cal-light .9s ease-out forwards; }
+.cal-gift.opening .cal-today, .cal-gift.opening .cal-num, .cal-gift.opening .cal-sparks { opacity: 0; }
+@keyframes cal-light { to { transform: scale(2.6); opacity: 1; } }
+/* Recién abierta: el premio sale de un salto, brillando. */
+.cal-gift.just .cal-prize { animation: cal-pop .8s cubic-bezier(.3,1.6,.5,1) both, cal-float 2.6s ease-in-out .8s infinite; }
+@keyframes cal-pop { from { transform: translateX(-50%) translateY(calc(8 * var(--u))) scale(.2); filter: brightness(3); opacity: 0; } }
+/* La luz que sale del regalo y lo llena todo (justo antes de la escena). */
+.cal-flood { position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; }
+.cal-flood::before { content: ''; position: absolute; left: var(--x); top: var(--y); width: 24px; height: 24px; margin: -12px; border-radius: 50%; transform: scale(0);
+  background: radial-gradient(circle, #fff 0 34%, var(--rc) 58%, rgba(255,255,255,0) 72%); }
+.cal-flood.go::before { animation: cal-flood .5s ease-in forwards; }
+@keyframes cal-flood { to { transform: scale(230); } }
+/* Pie, sobre la nieve: leyenda de rarezas y cuenta atrás. */
+.cal-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; width: 100%; margin-top: 8px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.cal-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 3px; border: 2px solid var(--rc); border-radius: 8px; background: rgba(8,12,34,.82); font-size: clamp(10px, calc(4.4 * var(--u)), 18px); color: #fff; }
+.cal-chip img { width: clamp(13px, calc(6.4 * var(--u)), 26px); height: auto; image-rendering: pixelated; }
+.cal-next { display: flex; align-items: center; gap: 6px; margin: 0; padding: 2px 10px; border-radius: 8px; background: rgba(8,12,34,.82); font-size: clamp(11px, calc(4.6 * var(--u)), 19px); color: #ffe7b0; }
+.cal-next.hidden { display: none; }
+@media (max-height: 520px) {
+  #scr-advent { padding: 4px; }
+  .cal-close { padding: 3px 9px; font-size: 12px; }
+  .cal-sign { padding: 5px 18px 4px; border-width: 2px; max-width: calc(100vw - 120px); }
+  .cal-sign::before { top: calc(-6 * var(--snowpx, 2px)); height: calc(13 * var(--snowpx, 2px)); }
+  .cal-sub { margin-top: 1px; }
+  .cal-foot { margin-top: 3px; gap: 4px 8px; }
+  .cal-chip { padding: 0 6px 0 2px; border-width: 1px; }
+  .cal-next { padding: 1px 7px; }
+}
+
+/* ---------- abrir la caja: la escena a pantalla completa (js/ui/adviento-ui/escena.js) ---------- */
+.giftfx { --rc: #ffcb3d; position: fixed; inset: 0; z-index: 85; background: #03040b; opacity: 0; transition: opacity .35s ease; cursor: pointer;
+  user-select: none; -webkit-user-select: none; touch-action: none; }
+.giftfx.on { opacity: 1; }
+.giftfx-cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.giftfx-badge { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 1px;
+  padding: 6px 14px; border-radius: 10px; background: rgba(5,10,30,.55); border: 2px solid rgba(255,255,255,.22); font-size: 14px; color: #dfe6ff; text-shadow: 2px 2px 0 rgba(0,0,0,.6); pointer-events: none; }
+.giftfx-badge b { font-size: 19px; }
+.giftfx-hint { position: absolute; left: 0; right: 0; bottom: max(8%, 20px); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
+  opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s; }
+.giftfx-hint.show { opacity: 1; transform: none; }
+.giftfx-hint-t { font-size: clamp(20px, 3vw, 32px); color: #fff; letter-spacing: 1px; text-shadow: 2px 2px 0 #0a1430, 0 0 16px var(--rc); animation: gfx-pulse 1.1s ease-in-out infinite; }
+@keyframes gfx-pulse { 50% { transform: scale(1.06); } }
+.giftfx-pips { display: flex; gap: 12px; }
+/* Tres Poké Ball pequeñas: se llenan con cada toque, como los temblores de una captura. */
+.giftfx-pips i { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #0a1430; background: linear-gradient(#55607e 50%, #2a3350 50%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+.giftfx-pips i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #8a93ad; box-shadow: 0 0 0 2px #0a1430; }
+.giftfx-pips i.on { background: linear-gradient(var(--rc) 50%, #f4f8ff 50%); box-shadow: 0 0 12px var(--rc); animation: gfx-pip .4s cubic-bezier(.3,1.8,.5,1); }
+.giftfx-pips i.on::after { background: #fff; }
+@keyframes gfx-pip { from { transform: scale(1.7); } }
+.giftfx-up { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; text-align: center; font-size: clamp(22px, 3.6vw, 42px); color: var(--rc);
+  text-shadow: 3px 3px 0 #0a1430, 0 0 20px var(--rc); }
+.giftfx-up.go { animation: gfx-up .7s cubic-bezier(.3,1.7,.5,1) both; }
+.giftfx-up small { display: block; margin-top: 2px; font-size: .5em; color: #fff; text-shadow: 2px 2px 0 #0a1430; }
+.giftfx-uparr { display: inline-block; width: 14px; height: 13px; margin-right: 6px; vertical-align: -1px; background: #ffd23f;
+  clip-path: polygon(50% 0, 100% 62%, 70% 62%, 70% 100%, 30% 100%, 30% 62%, 0 62%); }
+@keyframes gfx-up { from { transform: translateX(-50%) scale(.3); opacity: 0; } }
+.giftfx-text { position: absolute; left: 0; right: 0; bottom: max(6%, 16px); padding: 0 16px; text-align: center; opacity: 0; transform: translateY(18px); pointer-events: none;
+  transition: opacity .45s ease, transform .45s ease; text-shadow: 2px 2px 0 #0a1430; }
+.giftfx-text.show { opacity: 1; transform: none; pointer-events: auto; }
+.giftfx-rar { min-height: 26px; font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+.giftfx-rar img, .giftfx-rar svg { vertical-align: middle; }
+.giftfx-title { margin: 4px 0 6px; font-size: clamp(22px, 3.4vw, 38px); letter-spacing: 1px; }
+.giftfx-sub { margin: 0 0 6px; color: #fff; font-size: 19px; }
+.giftfx-sub img { vertical-align: middle; }
+.giftfx-note { margin: 0 0 12px; color: rgba(223,230,255,.6); font-size: 12px; min-height: 0; }
+.giftfx-ok { min-width: 180px; font-size: 18px; }
+@media (max-height: 520px) {
+  .giftfx-badge { padding: 3px 10px; font-size: 11px; } .giftfx-badge b { font-size: 14px; }
+  .giftfx-hint { bottom: 12px; gap: 6px; }
+  .giftfx-text { bottom: 8px; }
+  .giftfx-rar { min-height: 0; font-size: 13px; }
+  .giftfx-title { margin: 1px 0 2px; font-size: 20px; }
+  .giftfx-sub { margin-bottom: 2px; font-size: 15px; }
+  .giftfx-note { margin-bottom: 6px; font-size: 10px; }
+  .giftfx-ok { padding: 6px 16px; font-size: 15px; min-width: 140px; }
+}
+/* La estrella de Nochebuena, en la esquina de la puerta 24. */
+.cal-star { position: absolute; right: -10px; top: -14px; z-index: 6; width: 30px; height: 30px; pointer-events: none;
+  filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 2px 0 #7a4a05); animation: cal-star 2.4s ease-in-out infinite; }
+.cal-star::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#fff6c0, #ffcb3d 55%, #e08a00);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+@keyframes cal-star { 50% { transform: scale(1.15) rotate(12deg); } }
+@media (max-height: 520px) { .cal-star { width: 20px; height: 20px; right: -6px; top: -9px; } }
+
+/* ====== (2-12-2026) Ventana de premio del menú (js/ui/ambiente-ui.js) ====== */
+.amb-z { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); font: 700 18px var(--font);
+  color: #e8f6ff; text-shadow: 0 2px 0 #1b2a44, 0 0 6px rgba(120,190,255,.7); animation: amb-z 1.1s ease-out forwards; }
+@keyframes amb-z { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); } 15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -260%) scale(1.15); } }
+.amb-win { position: relative; overflow: hidden; width: min(380px, 92vw); padding-top: 18px;
+  background: linear-gradient(180deg, #24432c 0%, #172a1f 70%); border-color: #6fbf5a;
+  box-shadow: 0 0 0 2px rgba(111,191,90,.25), 0 0 40px rgba(111,191,90,.35); animation: amb-pop .45s cubic-bezier(.2,1.5,.4,1); }
+.amb-win > :not(.amb-leaves) { position: relative; }
+.amb-win h2 { margin: 4px 0 6px; color: #fff6c0; }
+.amb-tag { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #a6e88f; }
+.amb-mon { display: block; width: 220px; height: 180px; margin: 0 auto; image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px rgba(166,232,143,.45)); }
+.amb-skin { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 0; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,203,61,.14); color: var(--r5); }
+.amb-win .btn { margin-top: 14px; }
+.amb-win.is-no .amb-skin { opacity: .65; }
+@keyframes amb-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* Hojas que caen por detrás. */
+.amb-leaves { position: absolute; inset: 0; pointer-events: none; }
+.amb-leaves i { position: absolute; top: -14px; width: 10px; height: 6px; border-radius: 6px 0; background: #6fbf5a;
+  opacity: .8; animation: amb-leaf 5s linear infinite; }
+.amb-leaves i:nth-child(odd) { background: #a6e88f; width: 8px; height: 5px; }
+.amb-leaves i:nth-child(1) { left: 6%; animation-delay: -.4s; } .amb-leaves i:nth-child(2) { left: 16%; animation-delay: -2.8s; animation-duration: 6s; }
+.amb-leaves i:nth-child(3) { left: 27%; animation-delay: -1.5s; } .amb-leaves i:nth-child(4) { left: 38%; animation-delay: -3.9s; animation-duration: 7s; }
+.amb-leaves i:nth-child(5) { left: 49%; animation-delay: -.9s; animation-duration: 5.5s; } .amb-leaves i:nth-child(6) { left: 60%; animation-delay: -4.4s; }
+.amb-leaves i:nth-child(7) { left: 71%; animation-delay: -2.1s; animation-duration: 6.5s; } .amb-leaves i:nth-child(8) { left: 81%; animation-delay: -3.3s; }
+.amb-leaves i:nth-child(9) { left: 90%; animation-delay: -1.1s; animation-duration: 5.8s; } .amb-leaves i:nth-child(10) { left: 96%; animation-delay: -4.9s; }
+@keyframes amb-leaf { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(14px, 50vh) rotate(160deg); }
+  100% { transform: translate(-8px, 100vh) rotate(340deg); } }
+@media (max-height: 520px) { .amb-win { padding-top: 10px; max-height: calc(100dvh - 16px); overflow-y: auto; }
+  .amb-mon { width: 120px; height: 92px; } .amb-win h2 { font-size: 17px; margin: 2px 0 4px; } .amb-win .note { margin-top: 6px; } .amb-win .btn { margin-top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .amb-leaves, .amb-z { display: none; } .amb-win { animation: none; } }
+/* (2-12-2026) Ajustes → Códigos (admins): la lista en dos pestañas, Activos y No activos, con cuántos hay. */
+.code-tabs { margin: 6px 0 8px; }
+.code-tabs small { margin-left: 6px; opacity: .75; }
+.code-admin .code-help { margin: 6px 0 8px; }
