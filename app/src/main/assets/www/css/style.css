@@ -2522,6 +2522,8 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .giftfx-badge { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 1px;
   padding: 6px 14px; border-radius: 10px; background: rgba(5,10,30,.55); border: 2px solid rgba(255,255,255,.22); font-size: 14px; color: #dfe6ff; text-shadow: 2px 2px 0 rgba(0,0,0,.6); pointer-events: none; }
 .giftfx-badge b { font-size: 19px; }
+/* (3-12-2026) Varias cajas de un código: saltar las que quedan y ver todo lo que dieron. */
+.giftfx-skip { position: absolute; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); z-index: 1; }
 .giftfx-hint { position: absolute; left: 0; right: 0; bottom: max(8%, 20px); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
   opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s; }
 .giftfx-hint.show { opacity: 1; transform: none; }
@@ -2553,6 +2555,7 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .giftfx-ok { min-width: 180px; font-size: 18px; }
 @media (max-height: 520px) {
   .giftfx-badge { padding: 3px 10px; font-size: 11px; } .giftfx-badge b { font-size: 14px; }
+  .giftfx-skip { padding: 4px 12px; font-size: 13px; }
   .giftfx-hint { bottom: 12px; gap: 6px; }
   .giftfx-text { bottom: 8px; }
   .giftfx-rar { min-height: 0; font-size: 13px; }
@@ -2606,3 +2609,97 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .code-tabs { margin: 6px 0 8px; }
 .code-tabs small { margin-left: 6px; opacity: .75; }
 .code-admin .code-help { margin: 6px 0 8px; }
+
+/* ====== (4-12-2026) Navidad: la cuenta atrás (js/ui/navidad-ui.js y js/ui/menu.js hwLine) ======
+ * El dueño: «rollo en grande al entrar la primera vez y luego en un sitio que se vea bien, para crear hype»; después, bajo
+ * el título, grande (lo eligió con preguntas). Los colores, los del calendario de adviento: noche, madera, nieve y luces. */
+
+/* ---------- bajo el título del menú: de hielo, más grande que la de Halloween; tocándola, la pantalla grande ---------- */
+.hw-count.xmas { gap: 10px; padding: 6px 16px; cursor: pointer; pointer-events: auto; color: #effaff; font-size: 19px; letter-spacing: .5px;
+  background: linear-gradient(180deg, rgba(28,74,136,.92), rgba(10,30,70,.92)); border: 2px solid #bfeaff;
+  box-shadow: 0 0 0 2px rgba(5,12,30,.6), 0 0 18px rgba(130,210,255,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  text-shadow: 2px 2px 0 #06142e; animation: xm-glow 2.4s ease-in-out infinite; }
+.hw-count.xmas span { white-space: nowrap; }
+.hw-count.xmas img { animation: xm-spin 6s linear infinite; }
+@keyframes xm-glow { 50% { box-shadow: 0 0 0 2px rgba(5,12,30,.6), 0 0 28px rgba(150,220,255,.75), inset 0 1px 0 rgba(255,255,255,.35); } }
+@keyframes xm-spin { to { transform: rotate(360deg); } }
+@media (hover: hover) { .hw-count.xmas:hover { filter: brightness(1.15); } }
+@media (min-width: 761px) and (min-height: 521px), (max-height: 520px) {
+  #scr-menu .hw-count.xmas { margin-top: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)); gap: calc(10 * var(--u)); font-size: max(14px, calc(22 * var(--u))); }
+  #scr-menu .hw-count.xmas img { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+}
+@media (max-height: 520px) {
+  #scr-menu .hw-count.xmas { margin-top: 2px; padding: 1px 8px; gap: 5px; font-size: 11px; border-width: 1px; }
+  #scr-menu .hw-count.xmas img { width: 12px; height: 12px; }
+}
+
+/* ---------- la pantalla grande ---------- */
+#scr-xmas { z-index: 46; overflow: hidden; flex-direction: column;
+  background: radial-gradient(ellipse at 50% 108%, rgba(160,210,255,.35), transparent 55%), linear-gradient(180deg, #040818 0%, #0b1d42 55%, #1a3a6c 100%); }
+/* La nieve que cae (la del calendario de adviento) y el suelo nevado, con su sombra azul. */
+#scr-xmas::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .8;
+  background-image: radial-gradient(circle, rgba(255,255,255,.9) 0 1.5px, transparent 2px), radial-gradient(circle, rgba(255,255,255,.6) 0 1px, transparent 1.5px),
+                    radial-gradient(circle, rgba(255,255,255,.5) 0 2.5px, transparent 3px);
+  background-size: 170px 170px, 110px 130px, 260px 240px; animation: cal-snow 14s linear infinite; }
+#scr-xmas::before { content: ''; position: absolute; left: -10%; right: -10%; bottom: 0; height: 21vh; z-index: 0;
+  background: linear-gradient(180deg, #f4fbff, #c4def3 70%, #a9c9e6); border-radius: 50% 50% 0 0 / 46px 46px 0 0;
+  box-shadow: inset 0 6px 0 #fff, 0 -6px 30px rgba(170,220,255,.35); }
+.xm-lights { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 4%; right: 4%; z-index: 2; display: flex; justify-content: space-between; pointer-events: none;
+  border-top: 2px solid #23361f; border-radius: 0 0 50% 50% / 0 0 14px 14px; padding-top: 3px; }
+.xm-lights i { --c: #ff4b5c; position: relative; width: 9px; height: 13px; border-radius: 45% 45% 50% 50%; background: var(--c);
+  box-shadow: 0 0 8px 2px var(--c); animation: cal-blink 1.6s steps(1) infinite; animation-delay: calc(var(--i) * -.4s); }
+.xm-lights i:nth-child(4n+2) { --c: #ffd23f; } .xm-lights i:nth-child(4n+3) { --c: #4fd67a; } .xm-lights i:nth-child(4n+4) { --c: #4fb4ff; }
+.xm-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2.2vh, 20px); max-width: 100%; text-align: center; }
+/* El cartel de madera con nieve encima (G.AdventArt.snow pone --snow y --snowpx). */
+.xm-sign { position: relative; padding: 14px 34px 12px; max-width: calc(100vw - 40px);
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.09) 0 2px, transparent 2px 9px), repeating-linear-gradient(90deg, rgba(255,230,190,.05) 0 1px, transparent 1px 31px),
+              linear-gradient(180deg, #a06a3b, #6b4222);
+  border: 3px solid #3a2210; border-radius: 10px; box-shadow: 0 0 0 2px #120a04, inset 0 0 0 2px #c99158, inset 0 -4px 0 rgba(0,0,0,.25), 0 12px 26px rgba(0,0,0,.55); }
+.xm-sign::before { content: ''; position: absolute; pointer-events: none; left: calc(-3 * var(--snowpx, 2px)); right: calc(-3 * var(--snowpx, 2px));
+  top: calc(-8 * var(--snowpx, 2px)); height: calc(17 * var(--snowpx, 2px)); background: var(--snow) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+.xm-sign small { display: block; font-size: clamp(12px, 2.4vh, 18px); letter-spacing: .25em; text-transform: uppercase; color: #ffe4c4; text-shadow: 1px 1px 0 #2a1204; }
+.xm-sign h2 { margin: 4px 0 0; font-size: clamp(20px, min(6vh, 7vw), 52px); line-height: 1.05; color: #ffe37a; letter-spacing: 1px;
+  text-shadow: 3px 3px 0 #3a1a06, 0 0 18px rgba(255,210,63,.45); }
+/* La cuenta, en bloques de hielo. */
+.xm-count { display: flex; gap: clamp(8px, 1.6vw, 18px); }
+.xm-cell { position: relative; display: flex; flex-direction: column; align-items: center; min-width: clamp(70px, 13vh, 130px); padding: clamp(6px, 1.4vh, 14px) 10px clamp(5px, 1vh, 10px);
+  background: linear-gradient(160deg, rgba(235,250,255,.95), rgba(150,205,240,.92) 55%, rgba(95,160,215,.92)); border: 3px solid #fff; border-radius: 12px;
+  box-shadow: 0 0 0 3px #0b2a52, inset 0 -5px 0 rgba(30,90,150,.35), inset 4px 4px 0 rgba(255,255,255,.6), 0 0 24px rgba(140,210,255,.5); }
+.xm-cell::after { content: ''; position: absolute; top: 5px; left: 9px; width: 22%; height: 4px; border-radius: 2px; background: rgba(255,255,255,.85); }
+.xm-cell b { font-size: clamp(34px, 10vh, 92px); line-height: 1; color: #0b2a52; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 rgba(255,255,255,.7); }
+.xm-cell span { margin-top: 2px; font-size: clamp(10px, 1.9vh, 16px); letter-spacing: .12em; text-transform: uppercase; color: #1d4a7c; }
+.xm-when { margin: 0; font-size: clamp(14px, 2.8vh, 24px); color: #fff; text-shadow: 2px 2px 0 #06142e; }
+.xm-local { margin: -6px 0 0; font-size: clamp(12px, 2.1vh, 17px); color: #bfe6ff; text-shadow: 1px 1px 0 #06142e; }
+.xm-local.hidden { display: none; }
+/* Los Pokémon, de pie en la nieve: Spheal y Delibird a los lados, Glaceon en medio (debajo del botón). */
+.xm-mons { position: absolute; z-index: 2; left: 0; right: 0; bottom: max(1vh, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 clamp(10px, 14vw, 260px); pointer-events: none; }
+.xm-mon { width: clamp(84px, 17vh, 120px); height: clamp(84px, 17vh, 120px); image-rendering: pixelated; }
+.xm-mon.big { width: clamp(112px, 23vh, 168px); height: clamp(112px, 23vh, 168px); }
+.xm-go { position: relative; padding: 12px 34px; font-size: clamp(16px, 3vh, 24px); color: #fff; text-shadow: 2px 2px 0 #3d0610;
+  background: linear-gradient(180deg, #d3283f, #7c0d21); border-color: #fff; box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px #ffd23f, 0 8px 20px rgba(0,0,0,.45); }
+/* Al abrirse: el cartel cae, los bloques salen uno a uno, el resto aparece. */
+#scr-xmas.enter .xm-sign { animation: cal-sign .7s cubic-bezier(.25,1.4,.5,1) both; }
+#scr-xmas.enter .xm-cell { animation: xm-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+#scr-xmas.enter .xm-cell:nth-child(1) { animation-delay: .35s; } #scr-xmas.enter .xm-cell:nth-child(2) { animation-delay: .45s; }
+#scr-xmas.enter .xm-cell:nth-child(3) { animation-delay: .55s; } #scr-xmas.enter .xm-cell:nth-child(4) { animation-delay: .65s; }
+#scr-xmas.enter .xm-when, #scr-xmas.enter .xm-local, #scr-xmas.enter .xm-mons, #scr-xmas.enter .xm-go { animation: fade .5s .8s ease-out both; }
+@keyframes xm-pop { from { transform: scale(.4); opacity: 0; } }
+/* Móvil en horizontal: todo más apretado; los Pokémon, a los lados de la cuenta no caben: más pequeños. */
+@media (max-height: 520px) {
+  #scr-xmas { padding-top: max(26px, env(safe-area-inset-top)); }
+  .xm-wrap { gap: 6px; }
+  .xm-sign { padding: 8px 20px 6px; }
+  .xm-sign h2 { font-size: clamp(18px, 6.4vh, 30px); }
+  .xm-cell { min-width: 64px; border-width: 2px; border-radius: 9px; }
+  .xm-cell b { font-size: clamp(26px, 9vh, 44px); }
+  /* (Sin sitio debajo del botón: Glaceon y Delibird, uno a cada lado.) */
+  .xm-mons { padding: 0 4vw; bottom: 0; }
+  .xm-mon:first-child { display: none; }
+  .xm-mon { width: 84px; height: 84px; } .xm-mon.big { width: 96px; height: 96px; }
+  .xm-go { padding: 7px 24px; }
+}
+/* Móvil en vertical: los bloques en dos filas si no caben. */
+@media (max-width: 480px) { .xm-count { flex-wrap: wrap; justify-content: center; } .xm-cell { min-width: 38vw; } }
+@media (prefers-reduced-motion: reduce) { #scr-xmas::after, .hw-count.xmas, .hw-count.xmas img { animation: none; } }

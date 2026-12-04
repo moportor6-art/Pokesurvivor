@@ -87,8 +87,8 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=4bf7a177d1">
-<script src="js/core/locales.js?v=b3aecd705a"></script>
+<link rel="stylesheet" href="css/style.css?v=2b3aa059c7">
+<script src="js/core/locales.js?v=92127d5413"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -291,6 +291,23 @@
       <button class="btn small ghost" id="codenews-close">Ahora no</button>
     </div>
   </div>
+</section>
+
+<section id="scr-xmas" class="scr hidden">
+  <span class="xm-lights" id="xmas-lights" aria-hidden="true"></span>
+  <div class="xm-wrap" role="dialog" aria-labelledby="xmas-title">
+    <div class="xm-sign" id="xmas-sign"><small>Actualización de Navidad</small><h2 id="xmas-title">¡La Navidad llega a PokéSurvivor!</h2></div>
+    <div class="xm-count">
+      <div class="xm-cell"><b id="xmas-d">0</b><span>Días</span></div>
+      <div class="xm-cell"><b id="xmas-h">00</b><span>Horas</span></div>
+      <div class="xm-cell"><b id="xmas-m">00</b><span>Minutos</span></div>
+      <div class="xm-cell"><b id="xmas-s">00</b><span>Segundos</span></div>
+    </div>
+    <p class="xm-when" id="xmas-when"></p>
+    <p class="xm-local hidden" id="xmas-local"></p>
+    <button class="btn xm-go" id="xmas-close" type="button">¡Ahí estaré!</button>
+  </div>
+  <div class="xm-mons" id="xmas-mons" aria-hidden="true"></div>
 </section>
 
 <section id="scr-advent" class="scr dim hidden">
@@ -801,6 +818,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=2ccc320986"></script>
+<script defer src="js/app.min.js?v=5ff486c3b6"></script>
 </body>
 </html>
