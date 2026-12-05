@@ -83,8 +83,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=2b3aa059c7">
-<script src="js/core/locales.js?v=92127d5413"></script>
+<link rel="stylesheet" href="css/style.css?v=b9acab0119">
+<script src="js/core/locales.js?v=0c75e00236"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -172,6 +172,7 @@
       <div class="t2">Mundo Misterioso</div>
       <div id="menu-hw" class="hw-count hidden"></div>
     </div>
+        <button id="menu-subs" class="menu-subs hidden" type="button"></button>
     <div class="partner-card">
       <div class="pc-head"><span>Tu compañero</span><button class="pc-change" id="menu-partner-change" type="button">Cambiar</button></div>
       <canvas id="menu-partner" class="stage" width="260" height="200"></canvas>
@@ -258,23 +259,11 @@
       <canvas class="codenews-mon big" data-dex="151" width="108" height="108"></canvas>
       <canvas class="codenews-mon" data-dex="133" width="84" height="84"></canvas>
     </div>
-    <p class="codenews-tag normal-only">¡Novedad!</p>
-    <p class="codenews-tag promo-only">¡Promo de 24 horas!</p>
-    <h2 id="codenews-title" class="normal-only">Ahora hay códigos de regalo</h2>
-    <h2 class="promo-only">Códigos por cada 100 suscriptores</h2>
-    <p class="codenews-lead promo-only">Durante 24 horas, por cada 100 suscriptores nuevos en el canal de YouTube (empezamos en 10.000), mi moderador pondrá un código en el Discord y otro en el foro.</p>
-    <p class="codenews-timer promo-only"><span data-ico="clock" data-size="18"></span><span id="codenews-left"></span></p>
+    <p class="codenews-tag">¡Novedad!</p>
+    <h2 id="codenews-title">Ahora hay códigos de regalo</h2>
     <p class="codenews-lead">Canjéalos y el premio va directo a tu partida: Pokémon (también shiny), tickets, monedas, skins…</p>
     <p class="codenews-path"><span data-ico="gear" data-size="18"></span><span>Ajustes → Códigos</span></p>
-    <div class="codenews-ways promo-only">
-      <a class="codenews-way yt" id="codenews-pyt" target="_blank" rel="noopener">
-        <span class="codenews-ico" data-ico="yt"></span><b>Suscríbete al canal</b><small>Cada 100 suscriptores nuevos, dos códigos más.</small></a>
-      <a class="codenews-way dc" id="codenews-pdc" target="_blank" rel="noopener">
-        <span class="codenews-ico" data-ico="discord"></span><b>Código en el Discord</b><small>Mi moderador lo publica en el Discord.</small></a>
-      <a class="codenews-way fo" id="codenews-pfo" target="_blank" rel="noopener">
-        <span class="codenews-ico" data-ico="chat"></span><b>Código en el foro</b><small>Y otro en el foro de la comunidad.</small></a>
-    </div>
-    <div class="codenews-ways normal-only">
+    <div class="codenews-ways">
       <a class="codenews-way yt" id="codenews-yt" target="_blank" rel="noopener">
         <span class="codenews-ico" data-ico="yt"></span><b>Mis vídeos de YouTube</b><small>Algunos vídeos esconden un código: atento a la pantalla.</small></a>
       <a class="codenews-way dc" id="codenews-tour" target="_blank" rel="noopener">
@@ -287,6 +276,10 @@
       <button class="btn small ghost" id="codenews-close">Ahora no</button>
     </div>
   </div>
+</section>
+
+<section id="scr-subs" class="scr dim hidden">
+  <div class="box codenews-box subs-box" role="dialog" aria-labelledby="subs-title"><div class="subs-in"></div></div>
 </section>
 
 <section id="scr-xmas" class="scr hidden">
@@ -813,6 +806,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=5ff486c3b6"></script>
+<script defer src="js/app.min.js?v=da7532f0ab"></script>
 </body>
 </html>

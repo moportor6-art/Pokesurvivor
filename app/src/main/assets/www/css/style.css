@@ -2278,18 +2278,9 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .codenews-way small { color: var(--muted); font-size: 12px; line-height: 1.3; }
 .codenews-ico { height: 36px; display: flex; align-items: center; }
 .codenews-btns { gap: 8px; align-items: center; }
-/* (Empieza debajo de la barra de arriba, que queda encima: con la promo la caja es más alta.) */
-#scr-codenews { padding-top: 64px; }
-@media (max-height: 520px) { #scr-codenews { padding-top: 50px; } }
-/* La promo de 24 h (codes-ui.js PROMO): la caja con .is-promo enseña lo suyo; sin ella, el aviso normal. */
-.codenews-box .promo-only, .codenews-box.is-promo .normal-only { display: none; }
-.codenews-box.is-promo p.promo-only, .codenews-box.is-promo h2.promo-only { display: block; }
-.codenews-box.is-promo .codenews-tag.promo-only { display: inline-block; background: linear-gradient(90deg, #ff5f6d, #ffc371); color: #2b0a00; box-shadow: 0 2px 0 #a63a2a; }
-.codenews-box.is-promo .codenews-ways.promo-only { display: grid; }
-.codenews-box.is-promo { border-color: #ff8a65; box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px var(--edge-in), 0 0 44px rgba(255,120,90,.35), 0 18px 50px rgba(0,0,0,.55); }
-.codenews-box .codenews-timer { display: none; }
-.codenews-box.is-promo p.codenews-timer { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 8px; padding: 4px 12px; border-radius: 8px;
-  background: rgba(0,0,0,.25); color: #ffd9c2; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* (Empieza debajo de la barra de arriba, que queda encima.) */
+#scr-codenews, #scr-subs { padding-top: 64px; }
+@media (max-height: 520px) { #scr-codenews, #scr-subs { padding-top: 50px; } }
 .codenews-way.fo:hover, .codenews-way.fo:focus-visible { border-color: var(--gold); background: rgba(255,210,63,.12); }
 @keyframes codenews-pulse { 50% { box-shadow: 0 2px 0 #b8860b, 0 0 14px rgba(255,210,63,.8); } }
 @media (prefers-reduced-motion: reduce) { .codenews-tag { animation: none; } }
@@ -2300,6 +2291,93 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   .codenews-mon { width: 60px; height: 60px; } .codenews-mon.big { width: 76px; height: 76px; }
   .codenews-box h2 { font-size: 22px; }
 }
+
+/* ====== (5-12-2026) Suscriptores del canal y sábados de códigos (js/ui/subs-ui.js) ======
+ * En el menú, #menu-subs justo encima de «Tu compañero» y de su mismo ancho (el dueño: «justo encima del cuadrado del Pokémon,
+ * simétrico»; la coloca subs-ui.js place desde menu.js fitMenu): la cifra y la barra hasta el siguiente hito (15.000, 20.000); el
+ * sábado, dorada, con los códigos de hoy, lo que queda y la barra del hito siguiente. Todo centrado; las barras, a lo ancho.
+ * .tight: en una línea; .tiny: además, más corta (si a ese ancho no cabe). */
+.menu-subs { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 14px auto 0; padding: 6px 12px; width: max-content; max-width: 94vw;
+  overflow: hidden; border: 2px solid rgba(255,78,78,.8); border-radius: 12px; background: rgba(18,22,50,.88); color: #fff; font: inherit; font-size: 14px;
+  line-height: 1.15; text-align: center; cursor: pointer; box-shadow: 0 0 14px rgba(255,78,78,.28), 0 4px 12px rgba(0,0,0,.35); transition: transform .12s; }
+.menu-subs.hidden, .menu-subs.nofit { display: none; }
+@media (hover: hover) { .menu-subs:hover { transform: translateY(-1px); border-color: #ff7a7a; } }
+.menu-subs img { flex: 0 0 auto; }
+.ms-row, .ms-head, .ms-hito { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ms-n { font-weight: 700; }
+.ms-bar { position: relative; flex: 0 0 auto; width: 130px; height: 10px; border-radius: 6px; overflow: hidden;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.28); }
+.menu-subs .ms-bar { flex: 1 1 40px; width: auto; min-width: 28px; }
+.ms-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, #ff4e4e, #ffd23f); }
+.ms-bar.off { opacity: .55; }
+.ms-goal { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-weight: 700; }
+.ms-done, .ms-hito { color: var(--gold); font-weight: 700; }
+.ms-row2 { opacity: .8; font-size: .86em; }
+.ms-head { flex-wrap: wrap; gap: 2px 6px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+.ms-head small { display: inline-flex; align-items: center; gap: 3px; color: #ffe7b0; text-transform: none; letter-spacing: 0; font-size: .86em; }
+.ms-today { color: #ffe7b0; font-size: .92em; }
+.ms-today-s { display: none; align-items: center; gap: 4px; white-space: nowrap; color: var(--gold); font-weight: 700; }
+.menu-subs.sab { border-color: var(--gold); background: linear-gradient(180deg, rgba(92,58,6,.92), rgba(28,20,58,.92));
+  box-shadow: 0 0 18px rgba(255,210,63,.45), 0 4px 12px rgba(0,0,0,.35); animation: ms-glow 2.2s ease-in-out infinite; }
+.menu-subs.sab .ms-bar i { background: linear-gradient(90deg, #ffd23f, #fff2a8); }
+.menu-subs.done { border-color: var(--gold); }
+@keyframes ms-glow { 50% { box-shadow: 0 0 28px rgba(255,210,63,.75), 0 4px 12px rgba(0,0,0,.35); } }
+@media (prefers-reduced-motion: reduce) { .menu-subs.sab { animation: none; } }
+/* En una línea: la cifra y la barra (el sábado, con «Hoy: …» delante); .tiny, sin el icono (y el sábado, sin las cifras). */
+.menu-subs.tight { flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 3px 10px; }
+.menu-subs.tight .ms-head, .menu-subs.tight .ms-row2, .menu-subs.tight .ms-hito, .menu-subs.tight .ms-today { display: none; }
+.menu-subs.tight .ms-today-s { display: inline-flex; }
+.menu-subs.tight .ms-row { flex: 1 1 auto; min-width: 0; }
+.menu-subs.tiny .ms-row > img:first-child { display: none; }
+.menu-subs.tiny.sab .ms-n, .menu-subs.tiny.sab .ms-goal { display: none; }
+/* Junto al título (.at-logo, en los tamaños medianos): sin ancho fijo, la barra con el suyo. */
+#scr-menu .menu-subs.at-logo .ms-bar { flex: 0 0 auto; width: max(60px, calc(120 * var(--u, 1px))); }
+#scr-menu .menu-subs.at-logo.tiny .ms-bar { width: max(36px, calc(60 * var(--u, 1px))); }
+@media (min-width: 761px) and (min-height: 521px), (max-height: 520px) {
+  #scr-menu .menu-subs { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; max-width: none; }
+}
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-menu .menu-subs { padding: calc(6 * var(--u)) calc(14 * var(--u)); gap: calc(5 * var(--u)); font-size: max(11px, calc(15 * var(--u))); border-radius: calc(12 * var(--u)); }
+  #scr-menu .menu-subs.tight { padding: calc(4 * var(--u)) calc(12 * var(--u)); }
+  #scr-menu .menu-subs img { width: max(14px, calc(18 * var(--u))); height: auto; }
+  #scr-menu .menu-subs .ms-bar { height: max(8px, calc(11 * var(--u))); }
+}
+@media (max-height: 520px) {
+  #scr-menu .menu-subs { flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 1px 8px; border-width: 1px; border-radius: 8px; font-size: 10px; }
+  #scr-menu .menu-subs .ms-head, #scr-menu .menu-subs .ms-row2, #scr-menu .menu-subs .ms-hito, #scr-menu .menu-subs .ms-today { display: none; }
+  #scr-menu .menu-subs.sab .ms-today-s { display: inline-flex; }
+  #scr-menu .menu-subs .ms-row { flex: 1 1 auto; min-width: 0; gap: 5px; }
+  #scr-menu .menu-subs img { width: 12px; height: auto; }
+  #scr-menu .menu-subs .ms-bar { height: 6px; }
+}
+/* La ventana (#scr-subs): como el aviso de los códigos; el sábado, con el borde de fiesta. */
+.subs-box.is-sab { border-color: #ff8a65; box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px var(--edge-in), 0 0 44px rgba(255,120,90,.35), 0 18px 50px rgba(0,0,0,.55); }
+.subs-box.is-sab .codenews-tag { background: linear-gradient(90deg, #ff5f6d, #ffc371); color: #2b0a00; box-shadow: 0 2px 0 #a63a2a; }
+.subs-night { color: #ffd9c2; font-size: 14px; }
+.subs-timer { display: inline-flex; align-items: center; gap: 6px; margin: 2px 4px 8px; padding: 4px 12px; border-radius: 8px;
+  background: rgba(0,0,0,.25); color: #ffd9c2; font-weight: 700; font-variant-numeric: tabular-nums; }
+.subs-today { display: inline-block; margin: 0 4px 10px; padding: 4px 12px; border-radius: 8px; border: 2px solid rgba(255,210,63,.55);
+  color: var(--gold); font-weight: 700; }
+.subs-per { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
+.subs-goals { display: grid; gap: 8px; margin: 0 0 12px; text-align: left; }
+.subs-goal { padding: 8px 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,.16); background: rgba(0,0,0,.18); }
+.subs-goal.done { border-color: var(--gold); background: rgba(255,210,63,.1); }
+.sg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sg-head b { font-size: 17px; }
+.sg-head > span, .sg-head .sg-ok { margin-left: auto; color: var(--muted); font-size: 13px; }
+.sg-head .sg-ok { color: var(--gold); font-size: 15px; }
+.sg-bar { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.sg-bar .ms-bar { flex: 1 1 auto; width: auto; height: 12px; }
+.sg-bar small { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.subs-goal.done .ms-bar i { background: linear-gradient(90deg, #ffd23f, #fff2a8); }
+.sg-prizes { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.sg-prize { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.sg-mystery { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: #111; color: var(--gold);
+  font-weight: 700; font-size: 18px; box-shadow: inset 0 0 0 2px rgba(255,210,63,.6); }
+.sg-box { width: 30px; height: auto; image-rendering: pixelated; }
+.sg-code { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--gold); font-weight: 700; }
+.subs-note { margin: -4px 0 10px; color: var(--muted); font-size: 12px; }
+@media (max-height: 520px) { .subs-box .codenews-top { display: none; } }
 
 /* ====== Calendario de adviento (2-12-2026; js/ui/adviento-ui.js, adviento-ui/caja.js y adviento-ui/escena.js) ======
  * Elegido por el dueño: puertas de adviento en un tablero de madera nevado, la rareza de cada día a la vista (el papel de cada
