@@ -1151,6 +1151,15 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 .yt-btn .rec { display: none; width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 2px; animation: yt-rec 1.2s ease-in-out infinite; }
 .yt-btn.live .rec { display: inline-block; }
 @keyframes yt-rec { 50% { opacity: .25; } }
+/* (9-12-2026) El cartel de los códigos mientras hay directo (js/ui/live-ui.js makeCodes): justo debajo de la barra de arriba,
+ * con la flecha hacia el botón rojo (--ax, la pone place()). */
+.yt-codes { position: absolute; z-index: 2; padding: 3px 8px; font-family: inherit; font-size: 12px; line-height: 1.2; color: #ffe27a;
+  background: #8f111a; border: 2px solid #ff8a8a; border-radius: 6px; box-shadow: 0 2px 0 rgba(0, 0, 0, .4); cursor: pointer;
+  animation: yt-codes 1.4s ease-in-out infinite; }
+.yt-codes::before { content: ''; position: absolute; bottom: 100%; left: var(--ax, 50%); margin-left: -5px;
+  border: 5px solid transparent; border-top: 0; border-bottom-color: #ff8a8a; }
+@keyframes yt-codes { 50% { transform: translateY(2px); } }
+@media (hover: hover) { .yt-codes:hover { filter: brightness(1.2); } }
 @media (max-width: 760px) { .yt-btn:not(.live) span, #btn-discord span { display: none; } }
 /* Tarjeta de novedades del menú (js/ui/banner-ui.js): el último vídeo del canal y lo de js/data/banner.js.
  * Redondeada, con la imagen también redondeada y con aire alrededor. Todas las diapositivas en la misma celda: se
@@ -2169,6 +2178,13 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .str-link .note { margin: 0; }
 .str-link .sub { margin: 4px 0; font-size: 13px; }
 .str-linked { display: flex; align-items: center; gap: 10px; }
+/* (9-12-2026) Jugar con otros streamers */
+.str-coop { margin: 4px 0 12px; padding: 10px 12px; border: 2px solid rgba(145,71,255,.35); border-radius: 10px; background: rgba(145,71,255,.05); }
+.str-coop h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 17px; }
+.str-coop .sub { margin: 2px 0 8px; font-size: 13px; }
+.str-coop .fr-list { max-height: 210px; }
+.str-coop .fr-row b { font-size: 16px; }
+#str-coop-room { margin-top: 8px; }
 .str-linked b { display: block; font-size: 18px; }
 .str-linked small { color: var(--muted); }
 .str-dot { display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #5fe08a; box-shadow: 0 0 6px #5fe08a; }
