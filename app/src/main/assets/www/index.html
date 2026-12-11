@@ -87,8 +87,8 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=97885d17e9">
-<script src="js/core/locales.js?v=1bdd787190"></script>
+<link rel="stylesheet" href="css/style.css?v=fa72e97d15">
+<script src="js/core/locales.js?v=2a16ef482c"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -254,6 +254,18 @@
       <button class="btn small ghost" id="video-close">Ahora no</button>
     </div>
   </div>
+</section>
+
+<section id="scr-trailer" class="scr dim hidden" role="dialog" aria-labelledby="trailer-title">
+  <div id="trailer-bg" class="trailer-bg"></div>
+  <h1 id="trailer-title">¡Ya ha salido el tráiler!</h1>
+  <button type="button" id="trailer-thumb" class="trailer-thumb" aria-label="Ver el tráiler"></button>
+  <div class="trailer-side">
+    <p id="trailer-code" class="trailer-code"><b>Hay un código de regalo escondido en el vídeo.</b> <span>¿Lo encuentras? Canjéalo en Ajustes → Códigos.</span></p>
+    <button class="btn gold" id="trailer-yt">Ver el tráiler</button>
+    <button class="btn small ghost" id="trailer-close">Ahora no</button>
+  </div>
+  <i id="trailer-bar" class="trailer-bar"></i>
 </section>
 
 <section id="scr-codenews" class="scr dim hidden">
@@ -812,6 +824,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=5f2a74fb4d"></script>
+<script defer src="js/app.min.js?v=0da511763b"></script>
 </body>
 </html>
