@@ -87,8 +87,8 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=fa72e97d15">
-<script src="js/core/locales.js?v=2a16ef482c"></script>
+<link rel="stylesheet" href="css/style.css?v=e78b8f5e88">
+<script src="js/core/locales.js?v=93744ca84d"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -203,6 +203,7 @@
     <div class="box">
       <div class="menu-list">
         <button class="menu-item play" data-go="play">Jugar<small>Entra en la mazmorra</small></button>
+                <button class="menu-item xmchase hidden" data-go="xmchase" id="menu-xmchase">¡Persecución navideña!<small>Snorlax Papá Noel tiene tus regalos</small></button>
         <button class="menu-item" data-go="chal">Desafío semanal<small id="menu-chal-sub">La misma partida para todos</small><small id="menu-chal-prize"></small></button>
         <button class="menu-item" data-go="dex">Pokémon<small id="menu-dex-count">Tu colección</small></button>
         <button class="menu-item" data-go="upgrades">Mejoras<small>Haz más fuerte cada run</small></button>
@@ -262,6 +263,7 @@
   <button type="button" id="trailer-thumb" class="trailer-thumb" aria-label="Ver el tráiler"></button>
   <div class="trailer-side">
     <p id="trailer-code" class="trailer-code"><b>Hay un código de regalo escondido en el vídeo.</b> <span>¿Lo encuentras? Canjéalo en Ajustes → Códigos.</span></p>
+    <p id="trailer-tw" class="trailer-code hidden"><b>Por cada sub que caiga en el directo, un código para todos.</b> <span>Entra, cópialo y canjéalo en Ajustes → Códigos.</span></p>
     <button class="btn gold" id="trailer-yt">Ver el tráiler</button>
     <button class="btn small ghost" id="trailer-close">Ahora no</button>
   </div>
@@ -296,6 +298,10 @@
 
 <section id="scr-subs" class="scr dim hidden">
   <div class="box codenews-box subs-box" role="dialog" aria-labelledby="subs-title"><div class="subs-in"></div></div>
+</section>
+
+<section id="scr-hito" class="scr dim hidden">
+  <div class="box codenews-box hito-box" role="dialog" aria-labelledby="hito-title"><div class="hito-in"></div></div>
 </section>
 
 <section id="scr-xmas" class="scr hidden">
@@ -459,6 +465,11 @@
     <div class="row between"><h2>Amigos</h2>
       <div class="row"><button id="fr-room" class="btn small gold hidden">Ir a la sala</button><button class="btn small ghost" data-back>Volver</button></div></div>
     <p class="sub" id="fr-me"></p>
+    <form id="fr-invite" class="row" autocomplete="off">
+      <input id="fr-invite-name" class="field grow" maxlength="16" spellcheck="false" placeholder="Apodo exacto">
+      <button id="fr-invite-submit" class="btn gold" type="submit" data-sfx="confirm">Invitar por apodo</button>
+    </form>
+    <p id="fr-invite-msg" class="note"></p>
     <form id="fr-add" class="row" autocomplete="off">
       <input id="fr-name" class="field grow" maxlength="16" spellcheck="false" placeholder="Apodo de tu amigo">
       <button class="btn gold" type="submit" data-sfx="confirm">Añadir amigo</button>
@@ -475,11 +486,16 @@
     <p class="sub" id="lobby-sub"></p>
     <div id="lobby-members" class="lobby-members"></div>
     <h3 id="lobby-inv-title" style="margin:14px 0 6px">Invitar amigos</h3>
+    <form id="lobby-invite-name" class="row hidden" style="margin:0 0 8px">
+      <input id="lobby-invite-name-input" class="field" type="text" maxlength="16" autocomplete="off" style="flex:1;min-width:0">
+      <button id="lobby-invite-name-submit" class="btn small gold" type="submit"></button>
+    </form>
     <div id="lobby-invite" class="fr-list"></div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-mode" class="btn hidden"></button>
       <button id="lobby-start" class="btn gold grow">Empezar partida</button>
     </div>
+        <button id="lobby-chase" class="btn xmchase hidden" style="margin-top:8px;width:100%"></button>
     <p class="note" id="lobby-note"></p>
   </div>
 </section>
@@ -491,19 +507,21 @@
   </div>
 </section>
 <section id="scr-rank" class="scr dim hidden">
-  <div class="box wide">
-    <div class="row between"><h2>Ranking</h2><span class="row" style="gap:6px"><button class="btn small ghost" data-back>Volver</button></span></div>
-    <div class="gen-tabs" id="rk-mode"></div>
-    <div class="filters" id="rk-period"></div>
+  <div class="box wide arc-rank">
+    <div class="arc-hero" id="rk-hero"><canvas class="hall" width="640" height="60" aria-hidden="true"></canvas><canvas class="orb" width="180" height="60" aria-hidden="true"></canvas><span class="mon" aria-hidden="true"></span><canvas class="orb front" width="180" height="60" aria-hidden="true"></canvas>
+      <h2>Ranking</h2><button class="btn small" data-back>Volver</button></div>
+    <div class="arc-tabs" id="rk-mode"></div>
     <div class="row rk-tools">
-      <div class="filters" id="rk-scope" style="margin:0"></div>
+      <div class="filters" id="rk-period"></div>
+      <div class="filters" id="rk-scope"></div>
       <input id="rk-poke" class="field" list="rk-dl" placeholder="Filtrar por Pokémon (histórico)" spellcheck="false">
       <datalist id="rk-dl"></datalist>
       <button id="rk-clear" class="btn small ghost hidden">Quitar filtro</button>
+      <button class="btn small hidden" id="rk-xm"></button>
     </div>
     <div class="rk-split">
-      <div class="rk-col"><h3 class="rk-h">Daño a Arceus</h3><div id="rk-dlist" class="rk-list"></div><div id="rk-dme" class="rk-me"></div></div>
-      <div class="rk-col"><h3 class="rk-h">Tiempo aguantado</h3><div id="rk-list" class="rk-list"></div><div id="rk-me" class="rk-me"></div></div>
+      <div class="rk-col"><h3 class="rk-h">Daño a Arceus</h3><div id="rk-dpod" class="arc-podium"></div><div id="rk-dlist" class="rk-list"></div><div id="rk-dme" class="rk-me"></div></div>
+      <div class="rk-col"><h3 class="rk-h">Tiempo aguantado</h3><div id="rk-pod" class="arc-podium"></div><div id="rk-list" class="rk-list"></div><div id="rk-me" class="rk-me"></div></div>
     </div>
   </div>
 </section>
@@ -746,6 +764,14 @@
   </div>
 </section>
 
+<section id="scr-chase" class="scr hidden">
+  <div id="xc-cap" class="xc-cap"></div>
+  <div id="xc-bubble" class="xc-bubble hidden"></div>
+  <button id="xc-skip" class="btn small ghost xc-skip hidden" type="button">Saltar</button>
+  <div id="xc-help" class="xc-help hidden"></div>
+  <div id="xc-results" class="xc-results hidden"></div>
+</section>
+
 <section id="scr-casino" class="scr hidden">
   <div class="box wide casino-box">
     <div class="casino-stage"><canvas id="casino-scene" class="casino-scene"></canvas></div>
@@ -773,6 +799,7 @@
     <div class="row" style="justify-content:center">
       <button id="btn-resume" class="btn gold">Continuar</button>
       <button id="btn-pause-settings" class="btn">Ajustes</button>
+      <button id="btn-pause-stats" class="btn">Estadísticas</button>
       <button id="btn-quit" class="btn">Abandonar run</button>
     </div>
     <div id="pause-streamer" class="pause-streamer hidden"></div>
@@ -824,6 +851,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=0da511763b"></script>
+<script defer src="js/app.min.js?v=361395c6ad"></script>
 </body>
 </html>

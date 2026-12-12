@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   // Lo que se pide sin caché (version.json): a la red, sin guardarlo.
   if (req.cache === 'no-store' || /\/version\.json$/.test(url.pathname)) return;
-  const art = /\/assets\/(pokemon|icons|fonts|cries|eggs|ui|arenas|tienda)\//.test(url.pathname) && !/\/k-[a-z0-9-]+\//.test(url.pathname);
+  const art = /\/assets\/(pokemon|icons|fonts|cries|eggs|ui|arenas|tienda|decorado)\//.test(url.pathname) && !/\/k-[a-z0-9-]+\//.test(url.pathname);
   if (art) {
     e.respondWith(caches.open(ART).then(async c => {
       const hit = await c.match(req);
