@@ -165,3 +165,26 @@ figure.shot figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; 
 .shots > .grow { flex: 1 1 260px; min-width: 0; }
 .str-guide img.px { image-rendering: pixelated; vertical-align: -6px; }
 .str-guide h3 small { color: var(--muted); font-weight: 400; font-size: 15px; }
+/* Guía de habilidades (12-12-2026): una tarjeta por habilidad, con su explicación, los ataques que cuentan y quién la tiene. */
+.ab-q { display: flex; gap: 10px; align-items: center; margin: 16px 0 6px; }
+.ab-q input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px; border: 2px solid rgba(244,248,255,.35); background: rgba(5,10,30,.55); color: var(--ink); font: 16px system-ui, 'Segoe UI', Roboto, sans-serif; }
+.ab-q input:focus { outline: none; border-color: var(--gold); }
+.ab-n { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.abgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; margin: 8px 0 18px; }
+.ab { padding: 10px 14px 12px; border-radius: 12px; background: rgba(5,10,30,.38); border: 2px solid rgba(244,248,255,.16); scroll-margin-top: 70px; }
+.ab:target { border-color: var(--gold); }
+.ab h3 { margin: 0 0 4px; font-size: 18px; }
+.ab h3 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 4px; }
+.ab p { margin: 4px 0; font-size: 15px; line-height: 1.5; }
+.ab .ab-plus { color: var(--muted); font-size: 14px; }
+.ab .ab-who { font-size: 14px; color: #dfe8ff; }
+.ab ul.ab-t { margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.ab ul.ab-t li { margin: 3px 0; }
+.ab details.mv { margin: 6px 0; font-size: 14px; color: #dfe8ff; }
+.ab details.mv summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+.ab-none { color: var(--muted); text-align: center; }
+/* (y los Pokémon de más, plegados) */
+details.mas { display: inline; }
+details.mas summary { display: inline; cursor: pointer; color: var(--gold); font-weight: 600; }
+details.mas[open] summary { display: block; margin-bottom: 2px; }
+p.otras { font-size: 15px; line-height: 1.8; color: var(--muted); }

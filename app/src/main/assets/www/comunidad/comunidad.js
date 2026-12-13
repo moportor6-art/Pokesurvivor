@@ -5,7 +5,40 @@
   // En este ordenador (127.0.0.1 / localhost; nunca en la web): el servicio de prueba (servidor/comunidad/dev.mjs, o ?api=) y una
   // cuenta de prueba en vez de Firebase, que se cambia con el selector de abajo a la izquierda (selectorPrueba) o con ?token=.
   const PRUEBA = LOCAL;
-  const API = (!LOCAL ? 'https://ice.pokesurvivor.com' : /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(QS.get('api') || '') ? QS.get('api') : 'http://127.0.0.1:8091') + '/v1/c';
+  const API_LOCAL = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(QS.get('api') || '') ? QS.get('api') : 'http://127.0.0.1:8091';
+  /*
+   * (12-12-2026) La dirección del servidor, como en el juego (js/boot.js PS_HOST) y el panel (controlpanel/entrar.js):
+   * normalmente ice.pokesurvivor.com (detrás de Cloudflare). En España algunas compañías bloquean IPs de Cloudflare durante
+   * el fútbol (LaLiga) y no llega nada. Entonces se usa directo.pokesurvivor.com:8443 (sin Cloudflare) durante 3 h, con la
+   * misma marca que el juego en el navegador (es la misma web): si el juego ya se cambió, el foro también, y al revés.
+   */
+  const CF = 'https://ice.pokesurvivor.com', DIR = 'https://directo.pokesurvivor.com:8443', KEY = 'ps_directo', TTL = 3 * 3600e3;
+  let hasta = 0, probando = null;
+  try { hasta = +localStorage.getItem(KEY) || 0; } catch (e) { /* nada */ }
+  const directo = () => hasta > Date.now();
+  const servidor = () => (LOCAL ? API_LOCAL : directo() ? DIR : CF) + '/v1/c';
+  function fijar(d) {
+    hasta = d ? Date.now() + TTL : 0;
+    try { if (d) localStorage.setItem(KEY, String(hasta)); else localStorage.removeItem(KEY); } catch (e) { /* nada */ }
+  }
+  /** ¿Responde esa dirección? (El interruptor de mantenimiento: pequeño y sin sesión.) → promesa de true/false. */
+  function responde(base, ms) {
+    const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), ms);
+    return fetch(base + '/mantenimiento.json', { cache: 'no-store', credentials: 'omit', signal: ctl.signal })
+      .then(r => r.ok, () => false).then(ok => { clearTimeout(stop); return ok; });
+  }
+  /** Tras un fallo de red: si la otra dirección responde, se pasa a ella. → promesa: true si ha cambiado. */
+  function cambiar() {
+    if (LOCAL) return Promise.resolve(false);
+    if (!probando) {
+      const d = !directo();
+      probando = responde(d ? DIR : CF, 5000).then(ok => { probando = null; if (ok) fijar(d); return ok; });
+    }
+    return probando;
+  }
+  // Al abrir: si la dirección de siempre no llega, se mira ya la otra (así no se espera al fallo de red del navegador, que
+  // puede tardar medio minuto). La primera llamada espera a esto.
+  const red = LOCAL ? Promise.resolve() : responde(directo() ? DIR : CF, 4000).then(ok => ok || cambiar()).catch(() => {});
   const CUENTAS_PRUEBA = [['test:AdminUid0001', 'JPTER78 · admin'], ['test:GaryUid00001', 'Gary_Oak · Maestro y mecenas'], ['test:BrockUid0001', 'Brock_P · Ultra'],
     ['test:MistyUid0001', 'Misty_W · Oro'], ['test:AshUid000001', 'AshK · Bronce'], ['test:NovatoUid001', 'Pepe99 · Novato'], ['anon:InvitadoUid01', 'Invitado del juego'], ['', 'Sin cuenta']];
   const TEST_TOKEN = (() => {
@@ -99,7 +132,7 @@
     return (svgCache[name] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`);
   }
   // Los demás, los SVG de las páginas de la web (assets/pages/icons).
-  const FILES = new Set(["amuletcoin","assaultvest","bag","ball","ball4","bomb","bond","book","boot","candy","cards","choiceband","choicescarf","clock","closet","coin","covertcloak","crown","dice","egg","expcharm","fist","flag","focussash","friends","heart","heavydutyboots","iris","leftovers","lifeorb","loadeddice","luckincense","luckyegg","magnet","medal2","medal3","metronome","mint","mirrorherb","pdyna","pmega","ptera","punchingglove","pzring","quickclaw","radargoggles","rareincense","rockyhelmet","safetygoggles","save","shellbell","shield","shiny","shop","sprout","superpads","throatspray","tm","trophy"]);
+  const FILES = new Set(["amuletcoin","assaultvest","bag","capsule","ball","ball4","bomb","bond","book","boot","candy","cards","choiceband","choicescarf","clock","closet","coin","covertcloak","crown","dice","egg","expcharm","fist","flag","focussash","friends","heart","heavydutyboots","iris","leftovers","lifeorb","loadeddice","luckincense","luckyegg","magnet","medal2","medal3","metronome","mint","mirrorherb","pdyna","pmega","ptera","punchingglove","pzring","quickclaw","radargoggles","rareincense","rockyhelmet","safetygoggles","save","shellbell","shield","shiny","shop","sprout","superpads","throatspray","tm","trophy"]);
   function ico(name, size = 20, cls = '') {
     if (PIX[name]) return `<i class="ico ${cls}" style="--s:${size}px" aria-hidden="true">${svgOf(name)}</i>`;
     if (FILES.has(name)) return `<img class="ico ${cls}" src="../assets/pages/icons/${name}.svg" width="${size}" height="${size}" alt="" loading="lazy">`;
@@ -127,8 +160,12 @@
     try { return await S.user.getIdToken(refresh); } catch (e) { return ''; }
   }
   class ApiError extends Error { constructor(code, body) { super((body && body.error) || 'error'); this.code = code; this.body = body || {}; } }
-  async function api(method, path, body, query, refresh = false) {
-    const url = new URL(API + path), espera = listo;   // (lo que había que esperar cuando salió: las reglas de arrancar, nada)
+  // otraRed: ya es el segundo intento, en la otra dirección (tras un fallo de red sólo se repiten solas las lecturas; lo que
+  // publica o cambia algo no, para no hacerlo dos veces: sale el error y, al volver a darle, ya va por la nueva).
+  async function api(method, path, body, query, refresh = false, otraRed = false) {
+    const espera = listo;   // (lo que había que esperar cuando salió: las reglas de arrancar, nada)
+    await red;
+    const url = new URL(servidor() + path);
     if (query) for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
     const headers = {};
     const tk = await token(refresh);
@@ -140,15 +177,19 @@
       if (new Blob([payload]).size > 62 * 1024) throw new ApiError(413, { error: 'size' });
     }
     let r;
-    try { r = await fetch(url, { method, headers, body: payload }); } catch (e) { throw new ApiError(0, { error: 'red' }); }
+    try { r = await fetch(url, { method, headers, body: payload }); }
+    catch (e) {
+      if (!otraRed && await cambiar() && method === 'GET') return api(method, path, body, query, refresh, true);
+      throw new ApiError(0, { error: 'red' });
+    }
     let data = null;
     try { data = await r.json(); } catch (e) { /* nada */ }
     if (espera) await espera;
-    if (r.status === 401 && tk && !refresh && !PRUEBA) return api(method, path, body, query, true);
+    if (r.status === 401 && tk && !refresh && !PRUEBA) return api(method, path, body, query, true, otraRed);
     if (r.status === 428 && body !== undefined && !(data && data.mal && body.ts)) {
       const ts = await captcha();
       if (!ts) throw new ApiError(428, { error: 'captcha' });
-      return api(method, path, { ...body, ts }, query, refresh);
+      return api(method, path, { ...body, ts }, query, refresh, otraRed);
     }
     if (!r.ok) throw new ApiError(r.status, data);
     return data;
@@ -404,6 +445,7 @@
     ['builds', 'tm', 'Builds', 'Pokémon, ataques y objetos'],
     ['sugerencias', 'bulb', 'Sugerencias', 'Vota lo que quieres en el juego'],
     ['wiki', 'book', 'Wiki', 'Pokédex, ataques y consejos'],
+    ['guias', 'cards', 'Guías', 'Todo el juego explicado'],
     ['miembros', 'friends', 'Miembros', 'Quién es quién'],
     ['rangos', 'trophy', 'Rangos y premios', 'Tickets por participar'],
     ['apoyar', 'heart', 'Apoyar', 'Ayuda con los servidores']
@@ -780,7 +822,7 @@
         ${S.yo && S.yo.puede.crear_pagina ? `<a class="btn small gold" href="#/wiki/nueva">${ico('pencil', 16)} ${esc(T('Nueva página'))}</a>` : ''}</div>
         ${d.paginas.length ? `<ul class="filas">${d.paginas.map(p => `<li class="fila"><span class="fila-i">${ico('book', 26)}</span><div class="grow"><a class="fila-t" href="#/wiki/p/${esc(p.slug)}">${esc(p.titulo)}</a>
           <small>${quien(d.us, p.ultimo || p.uid, { badges: false })} · ${cuando(p.actual)} · ${esc(T('{x} versiones', p.versiones))}</small></div></li>`).join('')}</ul>` : vacio(T('Aún no hay páginas.'))}
-        <p class="sub">${esc(T('Las guías oficiales están en la web:'))} <a href="../guias/">${esc(T('Guías de PokéSurvivor'))}</a></p>`;
+        <p class="sub">${esc(T('Las guías oficiales están en la web:'))} <a href="#/guias">${esc(T('Guías de PokéSurvivor'))}</a></p>`;
     }
     pintar(migas([T('Wiki')]) + `<section class="box cab"><div class="grow"><h1>${ico('book', 30)} ${esc(T('Wiki'))}</h1><p class="sub">${esc(T('Los datos del juego, con los consejos y las builds de la comunidad.'))}</p></div></section>` + caja('', wikiTabs(sub) + cuerpo));
   };
@@ -897,6 +939,48 @@
     return `<div class="skin-prem"><span class="spr" style="width:${i.w * 2}px;height:${i.h * 2}px"><img src="../assets/pokemon/${+i.dex}/k-${esc(i.skin)}/Idle.png" alt="" style="transform:scale(2)" loading="lazy"></span>
       <span>${ico('star', 14)} ${esc(T('y la skin exclusiva {x}, que no se vende en la tienda', T(i.nombre)))}</span></div>`;
   }
+  // (12-12-2026, el dueño: «en el foro quiero que también esté el apartado con todas las guías que hay en el juego») Las mismas que
+  // Ajustes → Guías del juego (js/ui/settings-ui.js GUIDES) y la portada de la web (tools/make_seo_pages.py hub_cards).
+  const GUIAS = [
+    ['guide', 'ball', '#ff6b6b', 'guia/', 'en/guide/', 'Cómo se juega', 'Controles, la partida paso a paso, el cooperativo y las preguntas de siempre.',
+      'How to play', 'Controls, a run step by step, co-op and the usual questions.'],
+    ['pokedex', 'book', '#5fb8ff', 'pokedex/', 'en/pokedex/', 'Pokédex', 'Los Pokémon jugables, sus formas regionales, tipos y stats.',
+      'Pokédex', 'All the playable Pokémon, their regional forms, types and stats.'],
+    ['moves', 'fist', '#ff9f43', 'movimientos/', 'en/moves/', 'Movimientos', 'Todos los ataques: qué hacen, con qué stat pegan y en qué evolucionan.',
+      'Moves', 'Every attack: what it does, which stat it uses and what it evolves into.'],
+    ['types', 'shield', '#a29bfe', 'tipos/', 'en/types/', 'Tabla de tipos', 'Qué es eficaz contra qué en los 18 tipos.',
+      'Type chart', 'What is super effective against what, across all 18 types.'],
+    ['items', 'leftovers', '#5fe08a', 'objetos/', 'en/items/', 'Objetos', 'Los objetos para llevar, los de un solo uso y las esferas.',
+      'Items', 'Held items, single-use items and orbs.'],
+    ['abilities', 'capsule', '#ff5f6d', 'habilidades/', 'en/abilities/', 'Habilidades', 'Qué hace cada habilidad en una partida, qué Pokémon la tiene y cómo cambiarla.',
+      'Abilities', 'What every ability does in a run, which Pokémon have it and how to change it.'],
+    ['upgrades', 'up', '#3ed2c4', 'mejoras/', 'en/upgrades/', 'Mejoras', 'Lo que compras con Pokémonedas para ser más fuerte en cada partida.',
+      'Upgrades', 'What you buy with Pokécoins to be stronger in every run.'],
+    ['powers', 'pmega', '#ff6ad5', 'poderes/', 'en/powers/', 'Poderes', 'Megaevolución, Dinamax, movimientos Z, Teracristal, formas y fusiones.',
+      'Powers', 'Mega Evolution, Dynamax, Z-Moves, Terastal, forms and fusions.'],
+    ['mastery', 'medal3', '#ffd23f', 'maestria/', 'en/mastery/', 'Maestría', 'Juega con un Pokémon y gánate su foto, su título, su marco y su aura.',
+      'Mastery', 'Play with a Pokémon and earn its photo, title, frame and aura.'],
+    ['legends', 'ball4', '#b37bff', 'legendarios/', 'en/legendaries/', 'Legendarios y grietas', 'Los legendarios de las grietas y sus 18 arenas.',
+      'Legendaries & rifts', 'The rift legendaries and their 18 arenas.'],
+    ['bosses', 'crown', '#ff7a12', 'jefes/', 'en/bosses/', 'Jefes finales', 'Eternatus en el minuto 20 y la Sentencia de Arceus en el 30.',
+      'Final bosses', 'Eternatus at minute 20 and the Judgment of Arceus at minute 30.'],
+    ['events', 'flag', '#7fd0ff', 'eventos/', 'en/events/', 'Eventos de partida', 'Munchlax hambriento, el Pokémon perdido, el Team Rocket y más.',
+      'Run events', 'Hungry Munchlax, the lost Pokémon, Team Rocket and more.'],
+    ['shinies', 'shiny', '#ffe08a', 'shinies/', 'en/shinies/', 'Shinies', 'Los Pokémon variocolor y cómo conseguirlos.', 'Shinies', 'Shiny Pokémon and how to get them.'],
+    ['achievements', 'trophy', '#ffb347', 'logros/', 'en/achievements/', 'Logros', 'Todos los logros, sus títulos y sus premios.',
+      'Achievements', 'Every achievement, its title and its reward.'],
+    ['news', 'cards', '#9fd4ff', 'novedades/', 'en/news/', 'Novedades', 'Lo nuevo de cada versión del juego.', 'News', "What's new in every version of the game."]
+  ];
+  V.guias = async () => {
+    const es = LANG === 'es';
+    const card = ([, ic, c, pes, pen, tes, des, ten, den]) => `<a class="guia" href="../${es ? pes : pen}" style="--c:${c}"><span class="gi">${ico(ic, 32)}</span>
+      <span class="grow"><b>${esc(es ? tes : ten)}</b><small>${esc(es ? des : den)}</small></span></a>`;
+    pintar(migas([T('Guías')]) + `<section class="box cab"><div class="grow"><h1>${ico('cards', 30)} ${esc(T('Guías'))}</h1>
+      <p class="sub">${esc(T('Las guías oficiales de PokéSurvivor: todo el juego explicado, con los datos del propio juego. Las mismas que en Ajustes → Guías.'))}</p></div>
+      <a class="btn small gold" href="../${es ? 'guias/' : 'en/guides/'}">${esc(T('Todas las guías'))}</a></section>`
+      + caja('', `<div class="guias">${GUIAS.map(card).join('')}</div>
+        <p class="sub">${esc(T('¿Echas algo en falta? Escribe tu propia guía en la wiki (desde Plata) o pídela en Sugerencias.'))}</p>`));
+  };
   V.rangos = async () => {
     const d = await get('/rangos');
     const R = S.reglas, yo = S.yo;
@@ -1055,6 +1139,7 @@
     [/^u\/([A-Za-z0-9_]{3,16})$/, (m, q) => V.perfil(m[1], q)],
     [/^miembros$/, (m, q) => V.miembros(q)],
     [/^rangos$/, () => V.rangos()],
+    [/^guias$/, () => V.guias()],
     [/^ajustes$/, () => V.ajustes()],
     [/^avisos$/, () => V.avisos()],
     [/^buscar$/, (m, q) => V.buscar(q)],

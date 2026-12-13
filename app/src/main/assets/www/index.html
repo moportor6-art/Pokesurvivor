@@ -87,8 +87,8 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=e78b8f5e88">
-<script src="js/core/locales.js?v=93744ca84d"></script>
+<link rel="stylesheet" href="css/style.css?v=c51a99eafe">
+<script src="js/core/locales.js?v=bf425802b3"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -369,6 +369,7 @@
       <button class="gen-tab" data-t="ctl">Controles</button>
       <button class="gen-tab" data-t="a11y">Accesibilidad</button>
       <button class="gen-tab" data-t="acc">Cuenta</button>
+            <button class="gen-tab" data-t="buzon">Buzón</button>
             <button class="gen-tab" data-t="codes">Códigos</button>
             <button class="gen-tab off" data-t="streamer">Streamer</button>
       <button class="gen-tab" data-t="guides">Guías</button>
@@ -523,21 +524,6 @@
       <div class="rk-col"><h3 class="rk-h">Daño a Arceus</h3><div id="rk-dpod" class="arc-podium"></div><div id="rk-dlist" class="rk-list"></div><div id="rk-dme" class="rk-me"></div></div>
       <div class="rk-col"><h3 class="rk-h">Tiempo aguantado</h3><div id="rk-pod" class="arc-podium"></div><div id="rk-list" class="rk-list"></div><div id="rk-me" class="rk-me"></div></div>
     </div>
-  </div>
-</section>
-
-<section id="scr-mod" class="scr dim hidden">
-  <div class="box wide">
-    <div class="row between"><h2>Moderación</h2><span class="row" style="gap:6px"><button class="btn small danger" id="mod-purge">Quitar marcas de más de 1 hora</button><button class="btn small ghost" id="mod-back">Volver</button></span></div>
-    <div class="tabs" id="mod-tabs">
-      <button type="button" class="tab on" data-tab="avi">Avisos</button>
-      <button type="button" class="tab" data-tab="sos">Sospechosas</button>
-      <button type="button" class="tab" data-tab="rep">Reportes</button>
-      <button type="button" class="tab" data-tab="sus">Baneados</button>
-      <button type="button" class="tab" data-tab="top">Top por revisar</button>
-      <button type="button" class="tab" data-tab="acc">Cuentas</button>
-    </div>
-    <div id="mod-list" class="rk-list" style="max-height:60vh"></div>
   </div>
 </section>
 
@@ -803,6 +789,7 @@
       <button id="btn-quit" class="btn">Abandonar run</button>
     </div>
     <div id="pause-streamer" class="pause-streamer hidden"></div>
+    <div id="pause-tester" class="pause-tester hidden"></div>
     <div id="pause-sum" class="pause-sum"></div>
     <div id="pause-sound" class="sound-inline"></div>
   </div>
@@ -851,6 +838,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=361395c6ad"></script>
+<script defer src="js/app.min.js?v=17a6045f4f"></script>
 </body>
 </html>

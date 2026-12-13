@@ -491,3 +491,14 @@ ul.lista li::marker { color: var(--gold); }
 
 /* (20-11-2026) Apoyar: el mensaje, sin barra ni cifras. */
 .donar .donar-t { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: inherit; color: var(--gold); font-size: 16px; text-shadow: 2px 2px 0 var(--shadow); }
+
+/* ---------- Guías (12-12-2026): las oficiales de la web, como en Ajustes → Guías del juego ---------- */
+.guias { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0 0 12px; }
+.guia { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(10,20,48,.45);
+  border: 2px solid rgba(244,248,255,.18); color: var(--ink); text-decoration: none; transition: border-color .12s, transform .12s; }
+.guia:hover { border-color: var(--c, var(--gold)); transform: translateY(-1px); }
+.guia .gi { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 22%, transparent); border: 2px solid var(--c); }
+.guia .gi .ico { image-rendering: pixelated; }
+.guia b { display: block; font-size: 16px; }
+.guia small { display: block; color: var(--muted); font: 13px/1.35 var(--font-clear); margin-top: 2px; }
