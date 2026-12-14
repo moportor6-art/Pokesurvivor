@@ -284,6 +284,12 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 8px 0 4px;
 .sum-moves th { font-size: 12px; color: var(--muted); font-weight: 400; }
 .sum-moves .num { text-align: right; white-space: nowrap; }
 .sum-moves img { vertical-align: -4px; }
+/* (13-12-2026) Daño a Arceus de cada ataque, los que ya no llevas y el total (pausa y resumen del final). */
+.sum-moves .arc { color: #ffd76a; }
+.sum-moves th.arc { color: #e8c35a; }
+.sum-moves tr.gone td { opacity: .62; }
+.sum-moves .sum-gone { color: #ff9a8a; font-size: 11px; }
+.sum-moves tr.sum-total td { font-weight: 800; border-top: 1px solid rgba(255,255,255,.28); border-bottom: 0; padding-top: 5px; }
 .sum-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 14px; font-size: 14px; }
 .sum-stats div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,.08); padding: 2px 0; }
 .sum-stats span { color: var(--muted); }
@@ -2551,6 +2557,8 @@ body.tester-on::after { content: 'MODO TESTER · no se guarda nada'; position: f
 .codenews-way { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 12px; text-decoration: none; color: inherit;
   border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); transition: transform .12s, border-color .12s, background .12s; }
 .codenews-way:hover, .codenews-way:focus-visible { transform: translateY(-2px); }
+/* (13-12-2026) El aviso de los rankings desde cero (#scr-reinicio): las tres cajas sólo informan, no se pulsan. */
+.reinicio-box .codenews-way:hover { transform: none; }
 .codenews-way.yt:hover, .codenews-way.yt:focus-visible { border-color: #ff4e4e; background: rgba(255,78,78,.12); }
 .codenews-way.dc:hover, .codenews-way.dc:focus-visible { border-color: #8c9eff; background: rgba(88,101,242,.16); }
 .codenews-way b { font-size: 15px; line-height: 1.2; }
@@ -3255,18 +3263,71 @@ body.chase-on #topbar, body.chase-on .corner-btns { display: none !important; }
 .pres-tag.pres-bronce { --ptc: #f2b67a; } .pres-tag.pres-plata { --ptc: #eef3fb; } .pres-tag.pres-oro { --ptc: #ffd23f; }
 .pres-tag.pres-arcoiris b { animation: presCol 1.8s steps(1) infinite; }
 @keyframes presCol { 0% { color: #ff6b7d; } 17% { color: #ffa64d; } 33% { color: #ffe14d; } 50% { color: #6ee68f; } 67% { color: #5fd8f0; } 83% { color: #c47bff; } }
-.pres-row { grid-column: 1 / -1; border-color: #b77dff; box-shadow: 0 0 0 1px rgba(183,125,255,.3), 0 0 18px rgba(183,125,255,.15); }
-.pres-ic img { display: block; margin: 0 auto; }
-.pres-req { margin-top: 6px; display: grid; gap: 4px; }
-.pres-req small { color: var(--muted); }
-.pres-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 220px) 120px; gap: 10px; align-items: center; font-size: 13px; }
-.pres-line b { text-align: right; }
-.pres-req { max-width: 640px; }
+/* (13-12-2026) La fila del prestigio: su estrella de ahora, los retos con icono y barra, y el botón grande del siguiente,
+   centrado a la altura de los retos (el dueño: «que la estrella de darle prestigio sea grande y centrada»). */
+.pres-row { --pc: #b77dff; --pc2: #6a3fc0; grid-column: 1 / -1; grid-template-columns: 76px minmax(0, 1fr) 150px; gap: 16px; align-items: stretch;
+  padding: 14px 16px; border-color: color-mix(in srgb, var(--pc) 70%, #b77dff);
+  background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--pc) 16%, transparent), transparent 55%), rgba(0,0,0,.2);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc) 35%, transparent), 0 0 22px color-mix(in srgb, var(--pc) 18%, transparent); }
+.pres-row.pres-full { grid-template-columns: 76px minmax(0, 1fr); }
+.pres-ic { position: relative; display: flex; align-items: center; justify-content: center; align-self: center; width: 76px; height: 76px;
+  border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--pc) 30%, transparent), transparent 70%); }
+.pres-ic img { display: block; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--pc) 60%, transparent)); }
+.pres-ic b { position: absolute; bottom: 2px; right: 4px; min-width: 24px; padding: 1px 6px; border-radius: 10px; font-size: 13px; text-align: center;
+  color: #fff; background: var(--pc2); border: 1px solid var(--pc); }
+.pres-body { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.pres-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.pres-head > b { font-size: 18px; color: var(--pc); text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+.pres-head > span { color: var(--muted); font-size: 13px; }
+.pres-req { margin-top: 8px; display: grid; gap: 5px; }
+.pres-req small { color: var(--muted); font-size: 12px; }
+.pres-done { margin: 2px 0 0; color: var(--pc); font-size: 15px; }
+.pres-line { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(70px, 180px) 96px; gap: 10px; align-items: center; font-size: 13px;
+  padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
+.pres-line.ok { background: rgba(63,191,106,.09); border-color: rgba(138,240,160,.25); }
+.pres-li { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; background: rgba(0,0,0,.25); }
+.pres-line.ok .pres-li { background: rgba(63,191,106,.25); }
+.pres-lt { min-width: 0; line-height: 1.35; }
+.pres-lt small { color: var(--muted); }
+.pres-who { white-space: nowrap; }
+.pres-who.x { color: #ffd23f; }
+.pres-xmon { width: 34px; height: 28px; vertical-align: middle; margin: -8px 2px -6px 0; image-rendering: pixelated; }
 .pres-line i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); position: relative; overflow: hidden; }
 .pres-line i::after { content: ''; position: absolute; inset: 0; width: calc(var(--k) * 100%); background: linear-gradient(90deg, #8a5cff, #d08aff); }
 .pres-line.ok i::after { background: linear-gradient(90deg, #3fbf6a, #8af0a0); }
-.pres-line.ok b { color: #8af0a0; }
-.pres-line b { font-variant-numeric: tabular-nums; }
+.pres-line > b { text-align: right; font-variant-numeric: tabular-nums; }
+.pres-line.ok > b { color: #8af0a0; }
+/* El botón: grande, a toda la altura de los retos; brilla y late cuando se puede. */
+.pres-go { --nc: #e09a5a; --nc2: #8a4e22; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 120px; padding: 12px 8px; border-radius: 14px; cursor: pointer; font: inherit; color: #fff;
+  border: 2px solid rgba(255,255,255,.12); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.25)); }
+.pres-go-star { position: relative; display: block; }
+.pres-go-star img { display: block; filter: saturate(.45) brightness(.8); opacity: .6; }
+.pres-go-star b { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); min-width: 30px; padding: 1px 7px; border-radius: 10px;
+  font-size: 15px; text-align: center; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); }
+.pres-go-lbl { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pres-go:disabled { cursor: default; }
+.pres-go.ready { border-color: var(--nc); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--nc) 45%, transparent), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, var(--nc2) 70%, #000), #1a1030); animation: pres-go-pulse 1.6s ease-in-out infinite; }
+.pres-go.ready .pres-go-star img { filter: drop-shadow(0 0 10px var(--nc)); opacity: 1; animation: pres-go-star 1.6s ease-in-out infinite; }
+.pres-go.ready .pres-go-star b { background: var(--nc2); border-color: var(--nc); }
+.pres-go.ready .pres-go-lbl { color: #fff; font-size: 16px; text-shadow: 0 0 8px var(--nc); }
+.pres-go.ready:hover { filter: brightness(1.12); }
+.pres-go.ready:active { transform: scale(.97); }
+@keyframes pres-go-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--nc) 0%, transparent), 0 0 14px color-mix(in srgb, var(--nc) 30%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--nc) 25%, transparent), 0 0 26px color-mix(in srgb, var(--nc) 55%, transparent); } }
+@keyframes pres-go-star { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .pres-go.ready, .pres-go.ready .pres-go-star img { animation: none; } }
+/* Pantallas estrechas: el botón, debajo y a lo ancho. */
+@media (max-width: 720px) {
+  .pres-row { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .pres-ic { width: 56px; height: 56px; }
+  .pres-ic img { width: 40px; height: auto; }
+  .pres-line { grid-template-columns: 24px minmax(0, 1fr) 80px; }
+  .pres-line i { grid-column: 2 / -1; grid-row: 2; }
+  .pres-go { grid-column: 1 / -1; flex-direction: row; min-height: 0; padding: 10px; }
+  .pres-go-star img { width: 40px; height: auto; }
+}
 .pres-cele { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(40,20,70,.75), rgba(5,3,12,.92));
   opacity: 0; transition: opacity .3s; overflow: hidden; }
 .pres-cele.in { opacity: 1; } .pres-cele.out { opacity: 0; }
