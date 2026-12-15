@@ -1301,6 +1301,17 @@ body.touch .run-stats-toggle { display: none; }   /* (en el móvil, desde la pau
 .yt-codes.tw { background: #4b1c96; border-color: #c9a6ff; }
 .yt-codes.tw::before { border-bottom-color: #c9a6ff; }
 @keyframes yt-codes { 50% { transform: translateY(2px); } }
+/* (15-12-2026) El cartel del directo de la skin de Gardevoir Maid (live-ui.js MAID): la skin moviéndose, «¡Consígueme!» y una
+ * flecha grande que salta hacia el botón morado. */
+.yt-codes.maid { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; font-size: 16px; color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, .5);
+  background: linear-gradient(#8f5cf7, #5a2fc4); border-color: #ffd23f; box-shadow: 0 3px 0 rgba(0, 0, 0, .45), 0 0 14px rgba(176, 131, 255, .7);
+  animation: yt-maid 0.7s ease-in-out infinite; }
+.yt-codes.maid::before { margin-left: -10px; border-width: 10px; border-top: 0; border-bottom-color: #ffd23f; }
+.yt-maid { width: 40px; height: 48px; flex: none; background: url(../assets/banner/maid-idle.png) 0 0 / 160px 48px no-repeat; image-rendering: pixelated;
+  animation: yt-maid-idle .96s steps(4) infinite; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+@keyframes yt-maid { 50% { transform: translateY(5px); } }
+@keyframes yt-maid-idle { to { background-position: -160px 0; } }
+@media (prefers-reduced-motion: reduce) { .yt-codes.maid, .yt-maid { animation: none; } }
 @media (hover: hover) { .yt-codes:hover { filter: brightness(1.2); } }
 @media (max-width: 760px) { .yt-btn:not(.live) span, #btn-discord span { display: none; } }
 /* Tarjeta de novedades del menú (js/ui/banner-ui.js): el último vídeo del canal y lo de js/data/banner.js.
