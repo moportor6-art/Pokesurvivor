@@ -87,8 +87,8 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=4382939611">
-<script src="js/core/locales.js?v=35b2a1e7d4"></script>
+<link rel="stylesheet" href="css/style.css?v=7bb576e05a">
+<script src="js/core/locales.js?v=06b92835b4"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -265,6 +265,7 @@
     <p id="trailer-code" class="trailer-code"><b>Hay un código de regalo escondido en el vídeo.</b> <span>¿Lo encuentras? Canjéalo en Ajustes → Códigos.</span></p>
     <p id="trailer-code20k" class="trailer-code hidden"><b>En el vídeo de los 20.000 hay un código de regalo para todos.</b> <span>¿Lo encuentras? Canjéalo en Ajustes → Códigos.</span></p>
     <p id="trailer-tw" class="trailer-code hidden"><b>Por cada sub que caiga en el directo, un código para todos.</b> <span>Entra, cópialo y canjéalo en Ajustes → Códigos.</span></p>
+    <p id="trailer-meta" class="trailer-code hidden"><b>¡Hemos llegado a 100.000 de hype! Caja legendaria en tu buzón. Y si llega a 300.000, 3 cajas legendarias para todos.</b> <span>Mira cómo va en la barra del menú.</span></p>
     <p id="trailer-maid" class="trailer-code hidden"><b>Por cada sub que caiga en el directo, un código para todos.</b> <span>Y si llegamos a la meta de subs, la skin exclusiva de Gardevoir Maid: sólo para quien esté en el directo.</span></p>
     <button class="btn gold" id="trailer-yt">Ver el tráiler</button>
     <button class="btn small ghost" id="trailer-close">Ahora no</button>
@@ -540,6 +541,7 @@
       <input id="rk-poke" class="field" list="rk-dl" placeholder="Filtrar por Pokémon (histórico)" spellcheck="false">
       <datalist id="rk-dl"></datalist>
       <button id="rk-clear" class="btn small ghost hidden">Quitar filtro</button>
+            <button class="btn small sr-open hidden" id="rk-str" type="button"></button>
       <button class="btn small hidden" id="rk-xm"></button>
     </div>
     <div class="rk-split">
@@ -600,13 +602,23 @@
 <section id="scr-closet" class="scr dim hidden">
   <div class="box wide">
     <div class="row between"><h2>Vestidor</h2><button class="btn small ghost" id="cl-back" data-back>Volver</button></div>
+        <div class="cl-tabs" id="cl-tabs" role="tablist">
+      <button type="button" class="cl-tab on" role="tab" data-t="mon">Tus Pokémon</button>
+      <button type="button" class="cl-tab" role="tab" data-t="col">Colección de skins<span class="cl-new">Nuevo</span></button>
+    </div>
+    <div class="sc-col hidden" id="cl-col">
+      <div class="sc-head">
+        <div class="sc-prog" id="sc-prog"></div>
+        <div class="sc-tools"><div class="filters" id="sc-filters"></div><input id="sc-q" type="search" placeholder="Buscar skin o Pokémon" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="sc-grid" id="sc-grid"></div>
+    </div>
     <div class="split" id="cl-split" style="margin-top:8px">
       <div class="cl-list">
         <div class="dex-tools">
           <input id="cl-q" type="search" placeholder="Buscar por nombre o número" autocomplete="off" spellcheck="false">
           <span id="cl-count" class="sub"></span>
         </div>
-        <div class="filters" id="cl-filters"></div>
         <div class="grid" id="cl-grid"></div>
       </div>
       <div class="panel" id="cl-panel"></div>
@@ -829,21 +841,21 @@
 </section>
 
 <section id="scr-streamer" class="scr dim hidden">
-  <div class="box str-box">
-    <div class="row between str-head"><h2>Modo streamer</h2>
-            <div class="row str-head-btns"><button class="btn small ghost" id="str-tour">Guía rápida</button>
-        <a class="btn small ghost" id="str-guide" target="_blank" rel="noopener">Guía completa</a>
-        <button class="btn small ghost" id="str-close">Volver</button></div></div>
-    <p class="sub" style="margin:4px 0 10px">Tus espectadores usan bits de Twitch para que pasen cosas en tu partida: hordas, jefes, curas, caos y votaciones. Solo o con otros streamers, y sin premios para tu cuenta: tiene su propio ranking de streamers.</p>
-    <div id="str-link" class="str-link"></div>
-    <div class="row" style="gap:8px;margin:12px 0 6px">
-      <button class="btn gold grow" id="str-play">Jugar en modo streamer</button>
-      <button class="btn ghost" id="str-test">Probar sin Twitch</button>
-      <button class="btn ghost" id="str-rank">Ranking de streamers</button>
+    <div class="box str-box">
+    <canvas class="sr-rain" aria-hidden="true"></canvas>
+    <div class="str-in">
+      <div class="sr-hero str-hero"><canvas width="480" height="68" aria-hidden="true"></canvas><span class="mon" aria-hidden="true"></span>
+        <div class="sr-top"><h3><span class="sr-live">EN DIRECTO</span><span>Modo streamer</span></h3>
+                    <div class="row str-head-btns"><button class="btn small ghost" id="str-tour">Guía rápida</button>
+            <a class="btn small ghost" id="str-guide" target="_blank" rel="noopener">Guía completa</a>
+            <button class="btn small" id="str-close">Volver</button></div></div></div>
+      <p class="str-lead">Tus espectadores usan bits de Twitch para que pasen cosas en tu partida: hordas, jefes, curas, caos y votaciones.</p>
+      <div id="str-link" class="str-link"></div>
+      <button class="btn gold str-play" id="str-play"><span class="str-play-ico"></span><span id="str-play-t">Jugar en directo</span></button>
+            <div id="str-coop" class="str-coop hidden"></div>
+      <div id="str-fx" class="str-fx"></div>
     </div>
-        <div id="str-coop" class="str-coop hidden"></div>
-    <div id="str-fx" class="str-fx"></div>
-    <div id="str-ranking" class="str-ranking hidden"></div>
+    <canvas class="sr-rain front" aria-hidden="true"></canvas>
   </div>
 </section>
 
@@ -860,6 +872,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=c6f0191456"></script>
+<script defer src="js/app.min.js?v=58006667f2"></script>
 </body>
 </html>
