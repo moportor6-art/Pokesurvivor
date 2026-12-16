@@ -344,6 +344,11 @@
       if (u.rol === 'admin') b += `<i class="badge admin">${esc(T('Equipo'))}</i>`;
       else if (u.rol === 'mod') b += `<i class="badge mod">${esc(T('Moderación'))}</i>`;
       if (u.m) b += `<i class="badge mec" title="${esc(T('Apoya el proyecto'))}">${ico('heart', 12)}</i>`;
+      // (16-12-2026) Los roles que da el panel de control: Artista y Creador de contenido (tier 1-3).
+      for (const r of Array.isArray(u.ro) ? u.ro : []) {
+        if (r === 'a') b += `<i class="badge rol-a">${esc(T('Artista'))}</i>`;
+        else if (/^c[123]$/.test(r)) b += `<i class="badge rol-c rol-${r}">${esc(T('Creador de contenido'))} · T${r[1]}</i>`;
+      }
     }
     return `<a class="un rg-${esc(u.rg)}" href="#/u/${esc(u.n)}" translate="no">${esc(u.n)}</a>${b}`;
   }
