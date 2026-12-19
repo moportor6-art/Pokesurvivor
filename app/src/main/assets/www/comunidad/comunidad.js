@@ -316,11 +316,44 @@
   const RANGO_N = { novato: 'Novato', bronce: 'Bronce', plata: 'Plata', oro: 'Oro', ultra: 'Ultra', maestro: 'Maestro' };
   const rangoNombre = id => T(RANGO_N[id] || id || '');
   const rangoI = id => ['novato', 'bronce', 'plata', 'oro', 'ultra', 'maestro'].indexOf(id);
+  /*
+   * (18-12-2026) Lo de los creadores de contenido, como en el juego (js/systems/perfil.js): la foto 'cr.<código>' es la de su
+   * canal (la sirve el servidor de datos: /v1/d/creators/cara/<CÓDIGO>) y el marco 'cr-<código>', rojo con su código escrito
+   * (se dibuja aquí, una vez por código).
+   */
+  const crCara = c => (LOCAL ? '' : (directo() ? DIR : CF) + '/v1/d/creators/cara/' + encodeURIComponent(c));
+  const crMarcos = new Map();
+  function crMarco(code) {
+    if (crMarcos.has(code)) return crMarcos.get(code);
+    let url = '';
+    try {
+      const P = 4, cv = document.createElement('canvas');
+      cv.width = cv.height = 96 * P;
+      const x = cv.getContext('2d');
+      const box = (c, x0, y0, w, h) => { x.fillStyle = c; x.fillRect(x0 * P, y0 * P, w * P, h * P); };
+      const ring = (c, o, t) => { box(c, o, o, 96 - 2 * o, t); box(c, o, 96 - o - t, 96 - 2 * o, t); box(c, o, o, t, 96 - 2 * o); box(c, 96 - o - t, o, t, 96 - 2 * o); };
+      ring('#3a0610', 0, 1); ring('#b3122b', 1, 15); ring('#ff5a6c', 2, 2); ring('#d81f3a', 4, 9); ring('#7c0a1d', 13, 2); ring('#3a0610', 15, 1);
+      for (const [a, b] of [[3, 3], [87, 3], [3, 87], [87, 87]]) { box('#ffd23f', a, b, 6, 6); box('#fff3b0', a + 1, b + 1, 2, 2); box('#a8790a', a + 3, b + 3, 3, 3); }
+      box('#3a0610', 10, 81, 76, 14); box('#ffd23f', 11, 82, 74, 12); box('#5c0715', 12, 83, 72, 10);
+      const fam = '"Pixelify", "Pixelify Sans", monospace';
+      let size = 10 * P;
+      x.font = `700 ${size}px ${fam}`;
+      const wide = x.measureText(code).width, room = 68 * P;
+      if (wide > room) { size = Math.max(4 * P, Math.floor(size * room / wide)); x.font = `700 ${size}px ${fam}`; }
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#2a0008'; x.fillText(code, 48 * P + P / 2, 88 * P + P / 2);
+      x.fillStyle = '#fff'; x.fillText(code, 48 * P, 88 * P);
+      url = cv.toDataURL('image/png');
+    } catch (e) { url = ''; }
+    if (url && (!document.fonts || document.fonts.status === 'loaded')) crMarcos.set(code, url);
+    return url;
+  }
   /** Foto de perfil con su marco, como en el juego (G.UI.pfp). Los de Ultra o más, con el marco animado. */
   function pfp(u, size = 48) {
     u = u || {};
     const m = typeof u.f === 'string' && /^(\d{1,4})\.([a-z0-9]{2,12})(\.s)?$/.exec(u.f);
-    const face = m ? `../assets/tienda/fotos-perfil/${m[1]}/${m[3] ? 's/' : ''}${m[2]}.png` : '';
+    const cf = typeof u.f === 'string' && /^cr\.([a-z0-9]{3,12})$/.exec(u.f);
+    const face = m ? `../assets/tienda/fotos-perfil/${m[1]}/${m[3] ? 's/' : ''}${m[2]}.png` : cf ? crCara(cf[1].toUpperCase()) : '';
     const moving = rangoI(u.rg) >= 4 && size >= 56;
     let fr = '', medal = '';
     const mm = typeof u.fr === 'string' && /^maestria-(\d{1,7})$/.exec(u.fr);
@@ -330,6 +363,7 @@
       fr = `../assets/tienda/marcos/maestria_${t}${moving ? '-anim' : ''}.png`;
       medal = p ? `../assets/tienda/fotos-perfil/${p.num}/normal.png` : '';
     } else if (u.fr && D.marcos[u.fr] !== undefined) fr = `../assets/tienda/marcos/${u.fr}${moving && D.marcos[u.fr] ? '-anim' : ''}.png`;
+    else if (typeof u.fr === 'string' && /^cr-[a-z0-9]{3,12}$/.test(u.fr)) fr = crMarco(u.fr.slice(3).toUpperCase());
     const sm = size < 80;
     return `<span class="pfp${fr ? '' : ' nofr'}${sm ? ' sm' : ''}" style="--s:${size}px">` +
       (face ? `<img class="pfp-face" src="${face}" alt="" loading="lazy">` : `<i class="pfp-none">${svgOf('user')}</i>`) +

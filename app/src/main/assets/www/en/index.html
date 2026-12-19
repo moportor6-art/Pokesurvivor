@@ -83,8 +83,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=f88ee7347c">
-<script src="js/core/locales.js?v=2f9601e593"></script>
+<link rel="stylesheet" href="css/style.css?v=16742e182e">
+<script src="js/core/locales.js?v=5c0949b9e2"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -185,11 +185,8 @@
         <a id="menu-forum" class="menu-forum" href="comunidad/" target="_blank" rel="noopener" title="Abre la comunidad en otra pestaña">
       <span class="mf-ico" id="menu-forum-ico"></span><span class="mf-t">Foro<small>Builds, sugerencias y wiki</small></span><b class="mf-n hidden" id="menu-forum-n"></b>
     </a>
-            <button id="menu-advent" class="menu-advent hidden" type="button">
-      <span class="ma-lights" aria-hidden="true"></span>
-      <span class="ma-gift"><img class="pix" alt="" draggable="false"></span>
-      <span class="ma-t"><span class="ma-h">Calendario de adviento</span><span class="ma-s"></span><small id="menu-advent-sub"></small></span>
-      <b class="ma-n hidden">¡Hoy!</b>
+            <button id="menu-crea" class="menu-crea hidden" type="button">
+      <span class="mc-ico" id="menu-crea-ico"></span><span class="mc-t">Comunidades<small id="menu-crea-sub">Tus creadores: códigos, torneos y premios</small></span><b class="mc-n hidden" id="menu-crea-n">!</b>
     </button>
     <button id="menu-twitch" class="menu-twitch off" type="button">
       <span class="mt-ico" id="menu-twitch-ico"></span><span class="mt-t" id="menu-twitch-t"></span>
@@ -223,6 +220,7 @@
   <div class="pill"><span class="coin"></span><span id="coins">0</span></div>
   <div class="pill" id="tickets-pill" title="Tickets del gacha"></div>
   <div class="pill" id="user-pill"></div>
+    <button id="btn-advent" class="btn small ghost calendario-btn hidden" type="button" title="Calendario de adviento"></button>
   <button id="btn-news" class="btn small ghost news-btn" title="Novedades"></button>
   <button id="btn-yt" class="btn small ghost yt-btn" title="Mi canal de YouTube"></button>
   <button id="btn-discord" class="btn small ghost" title="Únete a nuestro Discord"></button>
@@ -262,7 +260,8 @@
     <p id="trailer-code20k" class="trailer-code hidden"><b>En el vídeo de los 20.000 hay un código de regalo para todos.</b> <span>¿Lo encuentras? Canjéalo en Ajustes → Códigos.</span></p>
     <p id="trailer-tw" class="trailer-code hidden"><b>Por cada sub que caiga en el directo, un código para todos.</b> <span>Entra, cópialo y canjéalo en Ajustes → Códigos.</span></p>
     <p id="trailer-meta" class="trailer-code hidden"><b>¡Hemos llegado a 300.000 de hype! 3 cajas legendarias en tu buzón.</b> <span>Y si llegamos a 30.000 suscriptores en YouTube, otras 3 cajas legendarias para todos.</span></p>
-    <p id="trailer-maid" class="trailer-code hidden"><b>Por cada sub que caiga en el directo, un código para todos.</b> <span>Y si llegamos a la meta de subs, la skin exclusiva de Gardevoir Maid: sólo para quien esté en el directo.</span></p>
+    <p id="trailer-latam" class="trailer-code hidden"><b>Estoy en directo recaudando para abrir los servidores de LATAM.</b> <span>Aunque no puedas poner dinero, entra: estar en el directo y compartirlo también ayuda.</span></p>
+    <p id="trailer-comu" class="trailer-code hidden"><b>Únete a la comunidad de tu creador favorito: torneos, premios cada semana y recompensas por jugar.</b> <span>Y si el vídeo llega a 50.000 visitas, 3 cajas legendarias para todos.</span></p>
     <button class="btn gold" id="trailer-yt">Ver el tráiler</button>
     <button class="btn small ghost" id="trailer-close">Ahora no</button>
   </div>
@@ -397,6 +396,44 @@
     <div id="set-body" class="set-body"></div>
   </div>
 </section>
+
+<section id="scr-crea" class="scr dim hidden">
+  <div class="box settings crea-box" role="dialog" aria-labelledby="crea-title">
+    <div class="row between"><h2 id="crea-title">Comunidades</h2><button class="btn small ghost" id="crea-close">Cerrar</button></div>
+    <div id="crea-body" class="set-body crea-body"></div>
+  </div>
+</section>
+
+<section id="scr-tor" class="scr dim hidden">
+  <div class="box wide tor-box" role="dialog" aria-labelledby="tor-title">
+    <div class="row between"><h2 id="tor-title">Torneo</h2><button class="btn small ghost" id="tor-close">Menú</button></div>
+    <div id="tor-head" class="tor-head"></div>
+    <div id="tor-wait" class="tor-wait" aria-live="polite"></div>
+        <div class="tor-split" id="tor-split">
+      <div class="tor-me partner-card">
+        <div class="pc-head"><span>Tu Pokémon</span></div>
+        <canvas id="tor-mon" class="stage" width="240" height="190"></canvas>
+        <div class="nm" id="tor-mon-name"></div>
+        <div class="lv" id="tor-mon-info"></div>
+        <button id="tor-change" class="btn small" type="button">Cambiar</button>
+      </div>
+      <div class="tor-side">
+        <div class="tor-people" id="tor-people">
+          <div class="tor-side-h" id="tor-count"></div>
+          <div id="tor-jug" class="tor-jug"></div>
+        </div>
+        <div class="tor-pick hidden" id="tor-pick">
+          <div class="tor-side-h"><input id="tor-q" class="field" type="search" placeholder="Buscar por nombre o número" autocomplete="off" spellcheck="false"><button id="tor-back" class="btn small ghost" type="button">Volver</button></div>
+          <div class="grid" id="tor-grid"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="tor-note"></p>
+    <div class="row" style="justify-content:flex-end"><button id="tor-leave" class="btn small ghost">Salir del torneo</button></div>
+  </div>
+</section>
+<div id="tor-cd" class="tor-cd hidden" aria-live="assertive"></div>
+<button id="tor-pill" class="tor-pill hidden" type="button"></button>
 
 <section id="scr-legal" class="scr dim hidden">
   <div class="box legal" style="width:min(640px,100%)">
@@ -868,6 +905,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=90150838ef"></script>
+<script defer src="js/app.min.js?v=bfbcb2e302"></script>
 </body>
 </html>

@@ -1315,17 +1315,6 @@ body.touch .run-stats-toggle { display: none; }   /* (en el móvil, desde la pau
 .yt-codes.tw { background: #4b1c96; border-color: #c9a6ff; }
 .yt-codes.tw::before { border-bottom-color: #c9a6ff; }
 @keyframes yt-codes { 50% { transform: translateY(2px); } }
-/* (15-12-2026) El cartel del directo de la skin de Gardevoir Maid (live-ui.js MAID): la skin moviéndose, «¡Consígueme!» y una
- * flecha grande que salta hacia el botón morado. */
-.yt-codes.maid { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; font-size: 16px; color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, .5);
-  background: linear-gradient(#8f5cf7, #5a2fc4); border-color: #ffd23f; box-shadow: 0 3px 0 rgba(0, 0, 0, .45), 0 0 14px rgba(176, 131, 255, .7);
-  animation: yt-maid 0.7s ease-in-out infinite; }
-.yt-codes.maid::before { margin-left: -10px; border-width: 10px; border-top: 0; border-bottom-color: #ffd23f; }
-.yt-maid { width: 40px; height: 48px; flex: none; background: url(../assets/banner/maid-idle.png) 0 0 / 160px 48px no-repeat; image-rendering: pixelated;
-  animation: yt-maid-idle .96s steps(4) infinite; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
-@keyframes yt-maid { 50% { transform: translateY(5px); } }
-@keyframes yt-maid-idle { to { background-position: -160px 0; } }
-@media (prefers-reduced-motion: reduce) { .yt-codes.maid, .yt-maid { animation: none; } }
 @media (hover: hover) { .yt-codes:hover { filter: brightness(1.2); } }
 @media (max-width: 760px) { .yt-btn:not(.live) span, #btn-discord span { display: none; } }
 /* Tarjeta de novedades del menú (js/ui/banner-ui.js): el último vídeo del canal y lo de js/data/banner.js.
@@ -1421,6 +1410,16 @@ body.touch .run-stats-toggle { display: none; }   /* (en el móvil, desde la pau
   .mb-dots i { width: 6px; height: 6px; }
   .menu-banner.fresh { animation-name: mb-glow-s; }
   @keyframes mb-glow-s { 50% { box-shadow: 0 6px 16px rgba(0, 0, 0, .45), 0 0 14px 3px rgba(255, 210, 63, .7); } }
+  /* (18-12-2026) En el menú, como en el PC: sólo la imagen, de lado a lado, con la etiqueta en la esquina (js/ui/menu.js
+   * phoneFit le da el ancho de su columna). */
+  #scr-menu .mb-slide { flex-direction: column; }
+  #scr-menu .mb-img, #scr-menu .mb-slide.yt .mb-img { width: 100%; height: auto; }
+  #scr-menu .mb-txt, #scr-menu .menu-banner.multi .mb-txt { position: absolute; top: 7px; left: 7px; padding: 0; pointer-events: none; }
+  #scr-menu .mb-txt b { display: none; }
+  #scr-menu .menu-banner .mb-tag { font-size: 9px; padding: 0 6px; box-shadow: 0 2px 5px rgba(0,0,0,.55); }
+  #scr-menu .menu-banner.multi .mb-slide { padding-bottom: 0; }
+  #scr-menu .mb-nav { left: 0; right: 0; bottom: 7px; }
+  #scr-menu .mb-count { left: auto; right: 6px; bottom: 6px; padding: 1px 5px; }
 }
 /* Botón Guardar (barra de arriba). */
 #savenote-body p { line-height: 1.4; }
@@ -1501,7 +1500,7 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 #user-pill { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 #user-pill > span { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1600px) {
-  #btn-news span, #btn-support span, #btn-yt:not(.live) span, #btn-discord span { display: none; }
+  #btn-news span, #btn-advent span, #btn-support span, #btn-yt:not(.live) span, #btn-discord span { display: none; }
   #user-pill { max-width: 170px; }
 }
 @media (max-width: 1280px) {
@@ -1801,6 +1800,12 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   /* (Su alto es fijo; lo que sobre o falte lo absorbe el recuadro del sprite.) */
   #scr-menu .partner-card > :not(#menu-partner) { flex: 0 0 auto; }
   #scr-menu .partner-card { grid-column: 2; grid-row: 2; align-self: start; justify-self: center; width: max(calc(290 * var(--u)), 240px); height: calc(380 * var(--u)); display: flex; flex-direction: column; margin: 0; padding-bottom: calc(10 * var(--u)); overflow: hidden; text-align: center; }
+  /* (18-12-2026, el dueño: «el Pikachu al lado, a lo largo», sólo en el móvil) Alto, entre el menú y la columna de la derecha:
+   * js/ui/menu.js phoneFit le pone el sitio y el tamaño (.tall). */
+  #scr-menu .partner-card.tall { position: fixed; z-index: 1; margin: 0; }
+  /* (Estrecha: sin «Tu compañero», sólo «Cambiar».) */
+  #scr-menu .partner-card.slim .pc-head { justify-content: center; }
+  #scr-menu .partner-card.slim .pc-head > span { display: none; }
   #scr-menu .pc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(7 * var(--u)) calc(12 * var(--u)); font-size: max(14px, calc(20 * var(--u))); font-weight: 400; }
   .pc-change { appearance: none; padding: calc(2 * var(--u)) calc(12 * var(--u)); color: #fff; font-size: max(12px, calc(14 * var(--u))); cursor: pointer; }
   .pc-change:hover, .pc-change:focus-visible { outline: none; }
@@ -1833,10 +1838,16 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   #scr-menu .partner-card .pc-mst .bar { flex-basis: max(64px, calc(64 * var(--u))); height: max(6px, calc(6 * var(--u))); }
 }
 @media (max-height: 520px) {
-  #scr-menu { --u: calc((100vh - 74px) / 600);
-    grid-template-columns: min(56vw, calc(900 * var(--u))) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-content: stretch; row-gap: 0;
-    padding: 60px 0 max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  /* (18-12-2026, el dueño: «pon margen entre la barra de arriba y el menú») 6 px más de aire debajo del título. */
+  #scr-menu { --u: calc((100vh - 80px) / 600);
+    grid-template-columns: min(53vw, calc(900 * var(--u))) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-content: stretch; row-gap: 0;
+    padding: 66px 0 max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   #scr-menu.mb-nologo .logo { display: none; }
+  /* (18-12-2026) Si el título no cabe a la izquierda de la barra, debajo de ella y más pequeño, en el sitio de la cuenta atrás
+   * (que no sale): js/ui/banner-ui.js fit le pone el tamaño. */
+  #scr-menu.mb-logo-down { padding-top: calc(var(--mb-under, 34px) + 40px); --u: calc((100vh - var(--mb-under, 34px) - 56px) / 600); }
+  #scr-menu.mb-logo-down .logo { top: calc(var(--mb-under, 34px) + 5px); }
+  #scr-menu.mb-logo-down .logo .t2, #scr-menu.mb-logo-down .logo .hw-count { display: none; }
   #scr-menu .logo { position: absolute; grid-column: auto; grid-row: auto; top: 6px; left: max(14px, env(safe-area-inset-left)); transform: none; z-index: 1; pointer-events: none; }
   #scr-menu .logo .t1 { font-size: min(33px, calc((var(--mb-free, 300px) - 28px) / 6.9)); line-height: 1; }
   #scr-menu .logo .t2 { margin-top: 2px; font-size: 10px; letter-spacing: .2em; }
@@ -1981,6 +1992,7 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   #scr-menu .logo { top: 3px; left: max(10px, env(safe-area-inset-left)); }
   #scr-menu .logo .t1 { font-size: min(25px, calc((var(--mb-free, 300px) - 24px) / 6.9)); }
   #scr-menu .logo .t2 { margin-top: 1px; font-size: 9px; }
+  #scr-menu [data-go=chal] small { -webkit-line-clamp: 1; }
 }
 /* Móviles estrechos: Jugar sin subtítulo (no cabe y se montaba encima). */
 @media (max-height: 520px) and (max-width: 700px) {
@@ -2473,6 +2485,8 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   #scr-menu .menu-twitch { position: fixed; right: 16px; z-index: 2; margin: 0; width: max(calc(250 * var(--u)), 210px);
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + max(calc(96 * var(--u)), 76px) + 12px);
     min-height: max(calc(70 * var(--u)), 58px); padding: calc(8 * var(--u)) calc(16 * var(--u)); gap: calc(12 * var(--u)); }
+  /* (18-12-2026) En los portátiles pequeños (1280 × 720) «Juega con tu comunidad» se partía en tres líneas: un poco más pequeño. */
+  #scr-menu .menu-twitch:not(.live) .mt-t { font-size: min(20px, calc(21.5 * var(--u))); }
 }
 @media (max-height: 520px) { #scr-menu .menu-twitch { display: none; } }
 
@@ -2938,71 +2952,28 @@ body.tester-on::after { content: 'MODO TESTER · no se guarda nada'; position: f
  * Elegido por el dueño: puertas de adviento en un tablero de madera nevado, la rareza de cada día a la vista (el papel de cada
  * puerta es el de su caja), el botón en el sitio de «Juega con tu comunidad» y la caja traída por Delibird. */
 
-/* ---------- el botón del menú: rojo de Navidad, con nieve encima, luces y la caja de hoy ---------- */
-.menu-advent { position: relative; display: flex; align-items: center; gap: 10px; margin: 18px auto 0; width: min(100%, 360px); padding: 16px 14px 10px;
-  cursor: pointer; font: inherit; color: #fff; text-align: left; text-shadow: 2px 2px 0 #3d0610;
-  background: radial-gradient(circle at 20% 62%, rgba(255,226,150,.3), rgba(255,226,150,0) 40%),
-              radial-gradient(circle, rgba(255,255,255,.22) 0 1px, transparent 1.6px) 0 0 / 15px 15px,
-              radial-gradient(circle, rgba(255,255,255,.14) 0 1px, transparent 1.6px) 7px 8px / 23px 19px,
-              linear-gradient(180deg, #d3283f, #7c0d21);
-  border: 3px solid #fff; border-radius: 12px;
-  box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px #ffd23f, 0 10px 26px rgba(0,0,0,.45); transition: transform .08s, filter .12s; }
-.menu-advent.hidden { display: none; }
-/* Nieve encima del botón: en píxeles (G.AdventArt.snow, que pone --snow y --snowpx), cae un poco por los lados. */
-.menu-advent::before { content: ''; position: absolute; z-index: 1; pointer-events: none; left: calc(-3 * var(--snowpx, 2px)); right: calc(-3 * var(--snowpx, 2px));
-  top: calc(-8 * var(--snowpx, 2px)); height: calc(17 * var(--snowpx, 2px)); background: var(--snow) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
-  filter: drop-shadow(0 2px 1px rgba(0,0,0,.3)); }
-.ma-lights { position: absolute; left: 12px; right: 12px; top: 5px; display: flex; justify-content: space-between; pointer-events: none; z-index: 2; }
-.ma-lights i, .cal-lights i { --c: #ff4b5c; position: relative; width: 7px; height: 10px; border-radius: 45% 45% 50% 50%; background: var(--c);
-  box-shadow: 0 0 6px 1px var(--c); animation: cal-blink 1.6s steps(1) infinite; animation-delay: calc(var(--i) * -.4s); }
-.ma-lights i::before, .cal-lights i::before { content: ''; position: absolute; left: 1px; right: 1px; top: -3px; height: 3px; background: #23361f; border-radius: 1px; }
-.ma-lights i:nth-child(4n+2), .cal-lights i:nth-child(4n+2) { --c: #ffd23f; }
-.ma-lights i:nth-child(4n+3), .cal-lights i:nth-child(4n+3) { --c: #4fd67a; }
-.ma-lights i:nth-child(4n+4), .cal-lights i:nth-child(4n+4) { --c: #4fb4ff; }
-@keyframes cal-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .3; box-shadow: none; } }
-.ma-gift { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 76px; height: 88px; animation: ma-bob 2.6s ease-in-out infinite; }
-.ma-gift::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, var(--rc, #ffcb3d), transparent 66%); opacity: .5; animation: ma-halo 2.6s ease-in-out infinite; }
-.ma-gift img { position: relative; width: 76px; height: 88px; image-rendering: pixelated; transform-origin: 50% 100%; }
-.menu-advent.pending .ma-gift img { animation: ma-wiggle 2.8s ease-in-out infinite; }
-@keyframes ma-bob { 50% { transform: translateY(-4px); } }
-@keyframes ma-halo { 50% { opacity: .85; transform: scale(1.08); } }
+/* ---------- (18-12-2026) el regalo de la barra de arriba (#btn-advent; antes, una tarjeta roja encima del Foro, que no dejaba
+ * sitio a «Comunidades»): la caja de hoy; con caja por abrir, se mueve, brilla y lleva el punto rojo (como Novedades) ---------- */
+.calendario-btn { position: relative; }
+.calendario-btn img { width: auto; height: 24px; image-rendering: pixelated; transform-origin: 50% 100%; }
+.calendario-btn.pending { border-color: #ffd23f; box-shadow: 0 0 10px rgba(255,210,63,.55); }
+.calendario-btn.pending img { animation: ma-wiggle 2.8s ease-in-out infinite; }
+.calendario-btn .dot { display: none; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; background: #ff5f6d; box-shadow: 0 0 0 2px var(--shadow); }
+.calendario-btn.new .dot { display: block; }
+@media (max-width: 1000px), (max-height: 520px) { .topbar .calendario-btn img { width: auto; height: 18px; } }
+/* (En el móvil en horizontal el regalo no cabía sin tapar el logo: «Salir», como en los pequeños, sólo en Ajustes → Cuenta.) */
+@media (max-height: 520px) { #btn-logout { display: none; } }
+@media (max-width: 620px) and (max-height: 520px) { .topbar .calendario-btn img { width: auto; height: 16px; } }
+@media (prefers-reduced-motion: reduce) { .calendario-btn.pending img { animation: none; } }
 @keyframes ma-wiggle { 0%, 70%, 100% { transform: none; } 74% { transform: rotate(-9deg); } 79% { transform: rotate(7deg); } 84% { transform: rotate(-5deg); } 89% { transform: rotate(3deg); } }
-.ma-t { position: relative; display: flex; flex-direction: column; min-width: 0; line-height: 1.05; }
-.ma-h { font-size: 22px; font-weight: 700; color: var(--gold); }
-.ma-s { display: none; }
-.ma-t small { margin-top: 5px; font-size: 14px; color: #ffe4e8; }
-.ma-t small b { font-weight: 700; text-shadow: 1px 1px 0 #3d0610, 0 0 8px rgba(0,0,0,.4); }
-.ma-n { position: absolute; top: -14px; right: -10px; z-index: 3; padding: 1px 9px; border-radius: 10px; background: linear-gradient(#ffe37a, #f0a31e); border: 2px solid #fff;
-  color: #3a2300; font-size: 13px; text-shadow: none; box-shadow: 0 2px 0 rgba(0,0,0,.35); animation: ma-badge 1.1s ease-in-out infinite; }
-@keyframes ma-badge { 50% { transform: scale(1.12) rotate(-4deg); } }
-@media (hover: hover) { .menu-advent:hover { filter: brightness(1.12); transform: translateY(-2px); } }
-.menu-advent:active { transform: translateY(1px); }
-.menu-advent:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-/* PC: fijo encima del foro, del mismo ancho (si está el del modo streamer, éste sube encima de los dos). */
-@media (min-width: 761px) and (min-height: 521px) {
-  /* (La caja asoma por encima del botón, sobre la nieve, como una pegatina; el texto, a su lado.) */
-  #scr-menu .menu-advent { position: fixed; right: 16px; z-index: 2; margin: 0; width: max(calc(250 * var(--u)), 210px);
-    bottom: calc(max(18px, env(safe-area-inset-bottom)) + max(calc(96 * var(--u)), 76px) + 20px);
-    height: max(calc(118 * var(--u)), 96px); padding: max(calc(18 * var(--u)), 16px) calc(12 * var(--u)) calc(8 * var(--u)) max(calc(104 * var(--u)), 86px); }
-  #scr-menu .ma-gift { position: absolute; z-index: 2; left: calc(8 * var(--u)); bottom: calc(6 * var(--u)); }
-  #scr-menu .ma-gift, #scr-menu .ma-gift img { width: max(calc(91 * var(--u)), 76px); height: max(calc(105 * var(--u)), 88px); }
-  #scr-menu .ma-h { font-size: max(calc(24 * var(--u)), 19px); }
-  #scr-menu .ma-t small { font-size: max(calc(15 * var(--u)), 12px); }
-  #scr-menu.has-adv .menu-twitch { bottom: calc(max(18px, env(safe-area-inset-bottom)) + max(calc(96 * var(--u)), 76px) + 20px + max(calc(118 * var(--u)), 96px) + 18px); }
-}
-/* Móvil en horizontal: al lado del Foro (la mitad cada uno). */
-@media (max-height: 520px) {
-  #scr-menu.has-adv .menu-forum { width: calc(min(calc(100% - 24px), 230px) / 2 - 4px); margin-left: calc(min(calc(100% - 24px), 230px) / 2 + 4px); }
-  #scr-menu.has-adv .mf-t small { display: none; }
-  #scr-menu .menu-advent { grid-column: 2; grid-row: 1; align-self: end; justify-self: center; z-index: 1; margin: 0 calc(min(calc(100% - 24px), 230px) / 2 + 4px) 0 0;
-    width: calc(min(calc(100% - 24px), 230px) / 2 - 4px); height: clamp(36px, 11vh, 46px); padding: 2px 6px; gap: 4px; border-width: 2px; overflow: visible; }
-  #scr-menu .menu-advent::before { top: calc(-6 * var(--snowpx, 2px)); height: calc(13 * var(--snowpx, 2px)); }
-  #scr-menu .ma-lights { display: none; }
-  #scr-menu .ma-gift, #scr-menu .ma-gift img { width: 29px; height: 34px; }
-  #scr-menu .ma-h, #scr-menu .ma-t small { display: none; }
-  #scr-menu .ma-s { display: block; font-size: 16px; font-weight: 700; color: var(--gold); white-space: nowrap; }
-  #scr-menu .ma-n { top: -10px; right: -7px; padding: 0 5px; font-size: 9px; }
-}
+/* Las luces del calendario: bombillas de colores que se encienden por turnos. */
+.cal-lights i { --c: #ff4b5c; position: relative; width: 7px; height: 10px; border-radius: 45% 45% 50% 50%; background: var(--c);
+  box-shadow: 0 0 6px 1px var(--c); animation: cal-blink 1.6s steps(1) infinite; animation-delay: calc(var(--i) * -.4s); }
+.cal-lights i::before { content: ''; position: absolute; left: 1px; right: 1px; top: -3px; height: 3px; background: #23361f; border-radius: 1px; }
+.cal-lights i:nth-child(4n+2) { --c: #ffd23f; }
+.cal-lights i:nth-child(4n+3) { --c: #4fd67a; }
+.cal-lights i:nth-child(4n+4) { --c: #4fb4ff; }
+@keyframes cal-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .3; box-shadow: none; } }
 
 /* ---------- la ventana: regalos en estantes delante de la noche nevada (rehecha el 2-12-2026: el dueño eligió «regalos
  * en estantes» y «noche nevada»). La noche, el estante y sus luces van en el lienzo #cal-sky (js/ui/adviento-ui.js); los
@@ -3604,3 +3575,284 @@ body.chase-on #topbar, body.chase-on .corner-btns { display: none !important; }
   .pres-box p { margin: 4px 0; font-size: 13px; }
   .pres-frame { margin: 2px 0 6px; }
 }
+
+/* ====== Programa de creadores (18-12-2026; js/ui/creadores-ui.js, js/net/creadores.js; dev.html #menu-crea y #scr-crea) ======
+ * Escondido hasta que el servidor lo abra. El botón «Comunidades», como «Juega con tu comunidad» pero en el rojo de los
+ * creadores (el de su marco), 20 px por encima de él (fit lo pone: el de más arriba de la pila de la derecha). */
+.menu-crea { position: relative; display: flex; align-items: center; gap: 12px; margin: 10px auto 10px; width: min(100%, 360px); padding: 8px 16px;
+  background: linear-gradient(180deg, #7a1a2e, #45101f); border: 3px solid #ff5a6c; border-radius: 12px; cursor: pointer; font: inherit;
+  box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px #b3122b, 0 10px 26px rgba(0,0,0,.45);
+  color: #fff; text-align: left; text-shadow: 2px 2px 0 var(--shadow); transition: transform .08s, filter .12s; }
+.menu-crea .mc-ico { display: flex; flex: 0 0 auto; }
+.menu-crea .mc-ico img { width: 40px; height: 40px; image-rendering: pixelated; }
+.mc-t { display: flex; flex-direction: column; min-width: 0; font-size: 22px; font-weight: 700; color: var(--gold); line-height: 1.1; }
+.mc-t small { font-size: 12px; font-weight: 400; color: #ffd6db; margin-top: 3px; }
+.mc-n { position: absolute; top: -10px; right: -8px; min-width: 24px; padding: 0 6px; border-radius: 12px; background: var(--gold); border: 2px solid #fff;
+  color: #3a2300; font-size: 14px; line-height: 20px; text-align: center; text-shadow: none; }
+@media (hover: hover) { .menu-crea:hover { filter: brightness(1.15); transform: translateY(-2px); } }
+.menu-crea:active { transform: translateY(1px); }
+.menu-crea:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* (18-12-2026) Lo que pasa, en el subtítulo (creadores-ui.js estado): un torneo abierto, en dorado y con brillo; en directo, el punto rojo. */
+.mc-t small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.mc-t small .crl-dot { display: inline-block; width: 8px; height: 8px; margin: 0 5px 1px 0; vertical-align: middle; }
+.mc-t small img { vertical-align: -1px; }
+.menu-crea.tor { border-color: var(--gold); animation: crea-glow 2s ease-in-out infinite; }
+.menu-crea.tor .mc-t small { color: #ffe58a; }
+@keyframes crea-glow { 50% { box-shadow: 0 0 0 3px var(--edge-out), inset 0 0 0 2px #b3122b, 0 10px 26px rgba(0,0,0,.45), 0 0 20px 5px rgba(255,210,63,.6); } }
+@media (prefers-reduced-motion: reduce) { .menu-crea.tor { animation: none; } }
+
+/* Las filas de los creadores (en directo, torneos, el de la semana, destacados): en la ventana Comunidades. */
+.crl-h { display: flex; align-items: center; gap: 6px; padding: 0 2px 2px; font-size: 15px; font-weight: 700; color: var(--gold); }
+.crl-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #ff3b4e; box-shadow: 0 0 6px #ff3b4e; animation: crl-pulse 1.4s ease-in-out infinite; font-style: normal; }
+@keyframes crl-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .crl-dot { animation: none; } }
+.crl-row { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; padding: 4px 6px; border-radius: 8px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.1);
+  color: #fff; font: inherit; text-align: left; text-shadow: inherit; cursor: pointer; }
+div.crl-row { cursor: default; }
+.crl-row.cut { display: none; }
+@media (hover: hover) { button.crl-row:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); } }
+.crl-row.live { border-color: rgba(255,90,108,.55); }
+.crl-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.crl-t b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crl-t b img { vertical-align: -1px; }
+.crl-t small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crl-t small img { vertical-align: -2px; }
+.crl-row .btn.small { flex: 0 0 auto; padding: 3px 8px; font-size: 12px; }
+.crl-ok { flex: 0 0 auto; color: var(--green); font-size: 12px; }
+.crl-no { flex: 0 0 auto; color: var(--muted, #9aa4b2); font-size: 12px; }
+/* La cara de un creador (la foto de su canal; sin ella, la silueta). */
+.crea-cara { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--s, 40px); height: var(--s, 40px); border-radius: 50%; overflow: hidden;
+  background: #0f1f4a; border: 2px solid #ff5a6c; }
+.crea-cara .crea-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+/* (En vertical, uno debajo de otro: 10 px de abajo + los 10 de arriba del de la comunidad de Twitch = 20 px de hueco.) */
+/* PC: fijos a la derecha, del ancho de la tarjeta de novedades (fit les pone el bottom; si la tarjeta no cabe, .nofit). */
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-menu .menu-crea { position: fixed; right: 16px; z-index: 2; margin: 0; width: max(calc(250 * var(--u)), 210px);
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + max(calc(96 * var(--u)), 76px) + 20px + max(calc(70 * var(--u)), 58px) + 20px);
+    min-height: max(calc(70 * var(--u)), 58px); padding: calc(8 * var(--u)) calc(16 * var(--u)); gap: calc(12 * var(--u)); }
+  #scr-menu .mc-t { font-size: max(calc(26 * var(--u)), 20px); }
+  #scr-menu .mc-t small { font-size: max(calc(13 * var(--u)), 11px); }
+}
+/* Portátiles de poca altura: en una línea (.mini) o, si ni así cabe, pequeño a la izquierda (.aside); .nofit, no cabe. */
+#scr-menu .menu-crea.nofit { display: none; }
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-menu .menu-crea.mini { min-height: 34px; padding: 3px 12px; gap: 8px; }
+  #scr-menu .menu-crea.mini .mc-ico img { width: 26px; height: 26px; }
+  #scr-menu .menu-crea.mini .mc-t { font-size: 18px; }
+  #scr-menu .menu-crea.mini .mc-t small { display: none; }
+  #scr-menu .menu-crea.aside { width: auto; min-height: 0; flex-direction: column; gap: 2px; padding: 5px 8px; border-width: 2px; }
+  #scr-menu .menu-crea.aside .mc-ico img { width: 26px; height: 26px; }
+  #scr-menu .menu-crea.aside .mc-t { font-size: 12px; }
+  #scr-menu .menu-crea.aside .mc-t small { display: none; }
+}
+/* Móvil en horizontal: el botón encima del foro (y del de adviento), del mismo ancho; la tarjeta no cabe. */
+@media (max-height: 520px) {
+  #scr-menu .menu-crea { grid-column: 2; grid-row: 1; align-self: end; justify-self: center; z-index: 1; width: min(calc(100% - 24px), 230px);
+    height: clamp(30px, 9vh, 38px); margin: 0 0 calc(clamp(36px, 11vh, 46px) + 8px); padding: 2px 10px; gap: 8px; border-width: 2px; }
+  #scr-menu .menu-crea .mc-ico img { width: 22px; height: 22px; }
+  #scr-menu .mc-t { font-size: 16px; }
+  #scr-menu .mc-t small { display: none; }
+  #scr-menu .mc-n { top: -8px; right: -6px; min-width: 18px; font-size: 11px; line-height: 16px; }
+}
+
+/* (18-12-2026) Móvil en horizontal: Comunidades y el Foro, dos baldosas en la columna del vídeo (js/ui/menu.js phoneFit les
+ * da el sitio): el icono y, debajo, el nombre. */
+@media (max-height: 520px) {
+  #scr-menu .menu-crea.tile, #scr-menu .menu-forum.tile { position: fixed; margin: 0; z-index: 2; flex-direction: column; justify-content: center; align-items: center;
+    gap: 4px; padding: 4px 6px; text-align: center; border-width: 2px; }
+  #scr-menu .tile .mc-ico img, #scr-menu .tile .mf-ico img { width: clamp(24px, 9vh, 36px); height: auto; }
+  #scr-menu .tile .mc-t, #scr-menu .tile .mf-t { flex-direction: column; align-items: center; gap: 0; max-width: 100%; font-size: clamp(13px, 4.3vh, 18px); line-height: 1.05; }
+  #scr-menu .tile .mc-t small, #scr-menu .tile .mf-t small { display: none; }
+  #scr-menu .tile .mc-n, #scr-menu .tile .mf-n { top: -7px; right: -5px; }
+}
+
+/* (18-12-2026, el dueño: «en tablet cuadrada se ve horrible … ponla como quieras») Pantallas casi cuadradas en horizontal
+ * (4:3 o 5:4): el menú más junto, el vídeo de lado a lado (sólo la imagen) y, debajo, «Tu compañero» alto y tres baldosas
+ * (js/ui/menu.js tabletFit, con la misma regla). */
+@media (min-width: 761px) and (min-height: 521px) and (max-aspect-ratio: 29/20) {
+  #scr-menu { --u: min(calc((100vh - 82px) / 770), calc(100vw / 1040), 1.7px); grid-template-columns: calc(600 * var(--u)) minmax(0, 1fr); }
+  #scr-menu [data-go=gacha] small, #scr-menu [data-go=closet] small, #scr-menu [data-go=friends] small, #scr-menu [data-go=shop] small { -webkit-line-clamp: 4; }
+  #scr-menu .mb-slide { flex-direction: column; }
+  #scr-menu .mb-img, #scr-menu .mb-slide.yt .mb-img { width: 100%; height: auto; }
+  #scr-menu .mb-txt, #scr-menu .menu-banner.multi .mb-txt { position: absolute; top: 10px; left: 10px; padding: 0; pointer-events: none; }
+  #scr-menu .mb-txt b { display: none; }
+  #scr-menu .menu-banner .mb-tag { box-shadow: 0 2px 6px rgba(0,0,0,.55); }
+  #scr-menu .menu-banner.multi .mb-slide { padding-bottom: 0; }
+  #scr-menu .mb-nav { left: 0; right: 0; bottom: 10px; }
+  #scr-menu .menu-crea.tile, #scr-menu .menu-twitch.tile, #scr-menu .menu-forum.tile { position: fixed; right: auto; bottom: auto; margin: 0; z-index: 2;
+    flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 8px 10px; text-align: center; }
+  #scr-menu .tile .mc-ico img, #scr-menu .tile .mf-ico img, #scr-menu .tile .mt-ico img { width: clamp(30px, 5vh, 44px); height: auto; }
+  #scr-menu .menu-crea.tile .mc-t, #scr-menu .menu-forum.tile .mf-t, #scr-menu .menu-twitch.tile .mt-t { flex-direction: column; align-items: center; gap: 2px; max-width: 100%; font-size: clamp(16px, 2.8vh, 24px); line-height: 1.05; }
+  #scr-menu .tile .mc-t small, #scr-menu .tile .mf-t small, #scr-menu .tile .mt-t small { font-size: clamp(11px, 1.6vh, 13px); line-height: 1.2; }
+  #scr-menu .tile .mc-n, #scr-menu .tile .mf-n { top: -8px; right: -6px; }
+  #scr-menu .menu-twitch.tile:not(.live) .mt-t small { display: none; }
+}
+
+/* ---------- la ventana «Comunidades» (como Ajustes: por delante de la barra de arriba) ---------- */
+/* (18-12-2026) «Tu página de creador», arriba del todo (creadores-ui.js miPaginaHtml): un toque y se abre tu página. */
+.crea-mine { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; color: inherit; text-decoration: none;
+  background: linear-gradient(135deg, rgba(145, 70, 255, .28), rgba(255, 90, 108, .22)); border: 2px solid #b48cff; }
+.crea-mine.on { border-color: var(--gold); }
+.crea-mine .cm-ico { flex: 0 0 auto; display: flex; }
+.crea-mine .grow { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.crea-mine b { font-size: 17px; line-height: 1.2; }
+.crea-mine small { color: var(--muted); font-size: 13px; }
+.crea-mine em { flex: 0 0 auto; font-style: normal; }
+@media (hover: hover) { .crea-mine:hover { filter: brightness(1.12); } }
+.crea-mine:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.set-h .crl-dot { display: inline-block; vertical-align: middle; }
+#scr-crea { z-index: 60; }
+.box.crea-box { width: min(680px, 100%); }
+@media (max-height: 520px) { #scr-crea { padding: 6px 10px; } }
+.crea-card { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 2px solid rgba(255,90,108,.55); }
+.crea-top { display: flex; align-items: center; gap: 10px; }
+.crea-top .grow, .crea-row .grow { min-width: 0; display: flex; flex-direction: column; }
+.crea-name { font-size: 18px; word-break: break-word; }
+.crea-top small, .crea-row small { color: var(--muted); font-size: 13px; }
+.crea-code { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,210,63,.08); border: 1px dashed rgba(255,210,63,.6); }
+.crea-code > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.crea-code b { color: var(--gold); font-size: 20px; letter-spacing: 2px; word-break: break-all; }
+.crea-code small { color: var(--muted); font-size: 12px; }
+.crea-meta { margin-top: 8px; }
+.crea-meta small { color: var(--muted); font-size: 12px; }
+.crea-meta .bar { display: block; height: 8px; margin-top: 4px; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,.35); }
+.crea-meta .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff5a6c, var(--gold)); }
+.crea-line { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.crea-line.gold { color: var(--gold); }
+.crea-line img { vertical-align: -2px; }
+.crea-tor { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(79,180,255,.1); border: 1px solid rgba(79,180,255,.5); }
+.crea-tor > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.crea-tor small { color: var(--muted); font-size: 12px; }
+.crea-off { flex: 0 0 auto; color: var(--muted); font-size: 13px; }
+.crea-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.18); }
+.crea-search input { letter-spacing: 0; text-transform: none; text-align: left; font-size: 16px; }
+.crea-prem { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.crea-prem li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,.18); border: 1px solid transparent; }
+.crea-prem li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.crea-prem b { font-size: 14px; font-weight: 400; }
+.crea-prem small { color: var(--muted); font-size: 12px; }
+.crea-prem li.ok { border-color: rgba(95,224,138,.6); }
+.crea-tick { color: var(--green); font-size: 18px; font-style: normal; }
+.crea-page { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 10px 14px; border-radius: 12px; border: 2px solid #9147ff;
+  background: linear-gradient(180deg, #3a2370, #241446); color: #fff; text-decoration: none; }
+.crea-page > span { display: flex; flex-direction: column; min-width: 0; }
+.crea-page b { color: var(--gold); font-size: 17px; }
+.crea-page small { color: #d9c4ff; font-size: 12px; }
+@media (hover: hover) { .crea-page:hover { filter: brightness(1.15); } }
+/* La tienda: el precio de siempre tachado y el de tu comunidad. */
+.shop-off { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.shop-off s { color: var(--muted); font-size: 12px; }
+.shop-off small { color: #ff8a96; font-size: 11px; white-space: nowrap; }
+.shop-crea-off { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,90,108,.15); border: 1px solid rgba(255,90,108,.6); color: #ffd6db; font-size: 14px; }
+.shop-crea-off img { vertical-align: -3px; }
+
+/* ====== (17-12-2026) La sala de espera de los torneos de creadores (js/ui/torneo-ui.js; dev.html #scr-tor, #tor-cd, #tor-pill) ====== */
+#scr-tor { z-index: 61; }
+/* (18-12-2026) El perfil de un apuntado, por encima de la sala (torneo-ui.js jugadores). */
+#scr-profile { z-index: 62; }
+/* (18-12-2026, el dueño) Las caras, en el recuadro de la derecha: filas que se van llenando y, si no caben, se baja. */
+.tor-jug { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
+.tor-j { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; padding: 2px; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+.tor-j small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
+.tor-j.me small { color: var(--gold); }
+@media (hover: hover) { button.tor-j:hover { background: rgba(255,255,255,.08); } }
+button.tor-j:focus-visible { outline: 2px solid var(--gold); }
+.tor-j.more { justify-content: center; cursor: default; }
+.tor-j.more b { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(0,0,0,.25); font-size: 14px; }
+.tor-j.new { animation: tor-j-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes tor-j-in { from { opacity: 0; transform: scale(.4) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .tor-j.new { animation: none; } }
+.box.tor-box { width: min(860px, 100%); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow-y: auto; }
+/* (18-12-2026) Sin aplastarse: si no cabe todo (el móvil en horizontal), se baja. */
+.box.tor-box > * { flex-shrink: 0; }
+.tor-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 2px solid rgba(255,90,108,.55); }
+.tor-head .grow { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tor-head b { font-size: 19px; font-weight: 400; word-break: break-word; }
+.tor-head small { color: var(--muted); font-size: 13px; }
+.tor-head small.tor-premio { color: var(--gold); }
+.tor-split { display: grid; grid-template-columns: 270px 1fr; gap: 14px; margin-top: 10px; min-height: 0; }
+.tor-me { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border-radius: 12px; background: rgba(0,0,0,.18); }
+.tor-me .pc-head { width: 100%; text-align: left; color: var(--muted); font-size: 14px; }
+.tor-me .stage { width: 240px; height: 190px; }
+.tor-me #tor-change { margin-top: 6px; min-width: 140px; }
+/* El recuadro de la derecha mide lo que la columna de tu Pokémon (contain: size: lo de dentro no lo estira) y lo de dentro
+   se baja con la rueda o el dedo. */
+.tor-side { contain: size; min-width: 0; display: flex; flex-direction: column; padding: 8px; border-radius: 12px; background: rgba(0,0,0,.18); }
+.tor-people, .tor-pick { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.tor-people.hidden, .tor-pick.hidden { display: none; }
+.tor-side-h { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; flex-shrink: 0; }
+.tor-pick .field { flex: 1 1 auto; min-width: 0; }
+#tor-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; }
+#tor-grid .cell b { font-size: 12px; }
+.tor-wait { margin-top: 10px; padding: 10px 12px; border-radius: 12px; text-align: center; background: rgba(255,210,63,.08); border: 2px dashed rgba(255,210,63,.6); }
+.tor-wait b { display: block; font-size: 22px; font-weight: 400; color: var(--gold); text-shadow: 2px 2px 0 var(--shadow); }
+.tor-wait small { color: var(--muted); font-size: 14px; }
+.tor-dots i { font-style: normal; animation: tor-dot 1.4s infinite; opacity: 0; }
+.tor-dots i:nth-child(2) { animation-delay: .2s; } .tor-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes tor-dot { 0%, 20% { opacity: 0; } 40%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tor-dots i { animation: none; opacity: 1; } }
+/* En vertical y estrecho: uno debajo del otro (el recuadro, con su propia altura). */
+@media (max-width: 560px) {
+  .tor-split { grid-template-columns: 1fr; }
+  .tor-me .stage { width: 170px; height: 134px; }
+  .tor-side { contain: none; height: 46vh; }
+}
+/* El móvil en horizontal: más pequeño todo; al elegir Pokémon, la lista ocupa el sitio de los dos. */
+@media (max-height: 560px) {
+  .tor-head { padding: 4px 10px; gap: 8px; } .tor-head b { font-size: 16px; } .tor-head small { font-size: 11px; }
+  .tor-head .crea-cara { --s: 40px !important; }
+  .tor-wait { margin-top: 6px; padding: 5px 8px; } .tor-wait b { font-size: 17px; }
+  .tor-split { grid-template-columns: 190px 1fr; gap: 10px; margin-top: 6px; }
+  .tor-me { padding: 4px 6px 6px; }
+  .tor-me .pc-head, .tor-me #tor-mon-info { display: none; }
+  .tor-me .stage { width: 150px; height: 118px; margin: 0 auto; }
+  .tor-me #tor-change { margin-top: 2px; min-width: 120px; }
+  .tor-side { padding: 6px; }
+  .tor-side-h { font-size: 12px; }
+  .tor-j { width: 54px; } .tor-j small { font-size: 10px; }
+  .tor-j.more b { width: 38px; height: 38px; }
+  .tor-split.picking { grid-template-columns: 1fr; }
+  .tor-split.picking .tor-me { display: none; }
+  .tor-split.picking .tor-side { contain: none; height: calc(100dvh - 190px); min-height: 150px; }
+  #tor-note { font-size: 11px; }
+}
+/* (18-12-2026) Portátiles de poca altura (1280 × 720): un poco más junto, para que quepa «Salir del torneo». */
+@media (min-height: 561px) and (max-height: 820px) {
+  .tor-me .stage { width: 200px; height: 158px; }
+  .tor-wait { margin-top: 8px; padding: 8px; }
+}
+/* La cuenta atrás, encima de todo (también de la partida). */
+.tor-cd { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: radial-gradient(ellipse at center, rgba(8,14,34,.82), rgba(8,14,34,.55)); pointer-events: none; text-align: center; padding: 16px; }
+.tor-cd.hidden { display: none; }
+.tor-cd small { font-size: clamp(20px, 4vw, 34px); color: #fff; text-shadow: 3px 3px 0 var(--shadow); }
+.tor-cd b { font-size: clamp(90px, 18vw, 180px); line-height: 1; font-weight: 400; color: var(--gold); text-shadow: 6px 6px 0 var(--shadow); animation: tor-pop 1s infinite; }
+.tor-cd span { font-size: 16px; color: var(--muted); text-shadow: 2px 2px 0 var(--shadow); }
+@keyframes tor-pop { 0% { transform: scale(1.25); } 30% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tor-cd b { animation: none; } }
+/* «Volver a la sala», en el menú con la sala cerrada. */
+.tor-pill { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 24px); padding: 6px 14px 6px 8px; border-radius: 14px; cursor: pointer; color: #fff; font: inherit;
+  background: linear-gradient(180deg, #3a1d2e, #22101c); border: 3px solid #ff5a6c; box-shadow: 0 0 0 3px #0b1838, 0 8px 22px rgba(0,0,0,.45); }
+.tor-pill.hidden, body.in-run .tor-pill, #scr-menu.hidden ~ .tor-pill { display: none; }
+.tor-pill .tp-t { display: flex; flex-direction: column; text-align: left; min-width: 0; }
+.tor-pill b { font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tor-pill small { color: var(--muted); font-size: 12px; }
+.tor-pill em { font-style: normal; color: var(--gold); font-size: 14px; white-space: nowrap; padding-left: 6px; border-left: 2px solid rgba(255,255,255,.15); }
+@media (hover: hover) { .tor-pill:hover { filter: brightness(1.15); } }
+/* (17-12-2026) «Torneos abiertos» en la ventana de Comunidades (ui/creadores-ui.js torRow) */
+.crea-tors { display: flex; flex-direction: column; gap: 6px; }
+.crea-tors .crl-row { padding: 8px 10px; }
+.crea-tors .crl-t small { white-space: normal; }
+
+/* (18-12-2026) el casino en la partida de un torneo: te sueltan a los 3 min (ui/casino-ui.js) */
+#casino-tor { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none;
+  padding: 6px 14px; border-radius: 20px; background: rgba(10,20,48,.9); border: 2px solid #ffd23f; color: #ffd23f; font-size: 15px;
+  text-shadow: 2px 2px 0 #0a1430; white-space: nowrap; }
+#casino-tor.hidden { display: none; }
+
+/* (18-12-2026) en la partida del torneo: cuántos siguen vivos, abajo a la derecha (net/sombras-net.js) */
+#tor-vivos { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40; pointer-events: none;
+  padding: 5px 12px; border-radius: 16px; background: rgba(10,20,48,.82); border: 2px solid rgba(255,255,255,.55); color: #fff; font-size: 15px;
+  text-shadow: 2px 2px 0 #0a1430; white-space: nowrap; }
+#tor-vivos.hidden { display: none; }
