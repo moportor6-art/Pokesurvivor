@@ -26,6 +26,7 @@ window.PSC_EN = {
   'Apoya PokéSurvivor': 'Support PokéSurvivor',
   'Apoya el proyecto': 'Supports the project',
   'Artista': 'Artist',
+  'Moderador': 'Moderator',
   'Creador de contenido': 'Content creator',
   'Apoyar': 'Support',
   'Apoyas el proyecto con una donación.': 'You support the project with a donation.',

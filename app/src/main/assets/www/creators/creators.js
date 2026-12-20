@@ -130,7 +130,11 @@
     sorteosT3: () => ((S.reglas && S.reglas.sorteo) || {}).t3 || DEF.sorteosT3,
     dias: () => (S.reglas && S.reglas.dias) || (S.yo && S.yo.dias) || DEF.dias,
     misSem: () => (((S.reglas && S.reglas.codigos) || [])[1] || {}).misiones || DEF.misSem,
-    bono: () => ((S.reglas && S.reglas.torneo) || {}).bono || 1.5
+    bono: () => ((S.reglas && S.reglas.torneo) || {}).bono || 1.5,
+    // (19-12-2026) Los premios de los torneos de un Tier 3 (creadores.mjs TORNEO.t3) y las cajas de la tienda de cada tier (TIENDA lim.tier).
+    t3: () => ((S.reglas && S.reglas.torneo) || {}).t3 || 1.5,
+    sorteoN: n => { const it = ((S.reglas && S.reglas.tienda) || []).find(x => x.k === 'sorteo'), l = it && it.lim;
+      return l ? (l.tier && l.tier[n]) || l.n : n === 1 ? 1 : 2; }
   };
   const regla = (k, d) => (S.reglas && S.reglas[k] != null ? S.reglas[k] : d);
 
@@ -206,7 +210,7 @@
     meta: null, nombres: null,
     busq: { q: '', lista: null, err: null }, buscar: '',
     yt: null, ytCanal: '', twPrueba: '', twPendiente: '', avisoInicio: '',
-    texto: '', elegido: '', libre: null, repedir: false, torNuevo: false, torCrit: 'tiempo',
+    texto: '', elegido: '', libre: null, repedir: false, torNuevo: false, torCrit: 'tiempo', torClave: '',
     compras: {}, videoSel: '', escTab: 'todos', metaTab: 'semana_s', pantSel: 'empieza',
     estilo: null, conf: null, confAt: 0, despues: null
   };
@@ -345,11 +349,11 @@
   function tiersHtml(yo) {
     const R = S.reglas, u = R.usos || {};
     const L = [
-      { n: 1, cuando: T('tier.1.cuando'), da: [T('tier.1.da.1'), T('tier.1.da.2'), T('tier.1.da.3'), T('tier.1.da.4'), T('tier.1.da.5')] },
+      { n: 1, cuando: T('tier.1.cuando'), da: [T('tier.1.da.1'), T('tier.1.da.2'), T('tier.1.da.3'), T('tier.1.da.4'), T('tier.1.da.5'), T('tier.1.da.6', num(RG.sorteoN(1)))] },
       { n: 2, cuando: cuandoTier(2),
-        da: [T('tier.2.da.1'), T('tier.2.da.2', num(u[2]), num(RG.dias())), T('tier.2.da.3'), T('tier.2.da.4'), T('tier.2.da.5'), T('tier.2.da.6')] },
+        da: [T('tier.2.da.1'), T('tier.2.da.2', num(u[2]), num(RG.dias())), T('tier.2.da.3'), T('tier.2.da.4'), T('tier.2.da.5'), T('tier.2.da.6'), T('tier.2.da.7', num(RG.sorteoN(2)))] },
       { n: 3, cuando: cuandoTier(3),
-        da: [T('tier.3.da.1'), T('tier.3.da.2', num(u[3])), T('tier.3.da.3', num(RG.sorteosT3())), T('tier.3.da.4'), T('tier.3.da.5'), T('tier.3.da.6', HTML(`<span class="chip prox-c">${T('gen.prox')}</span>`))] }
+        da: [T('tier.3.da.1'), T('tier.3.da.2', num(u[3])), T('tier.3.da.3', num(RG.sorteosT3())), T('tier.3.da.4'), T('tier.3.da.5'), T('tier.3.da.6', HTML(`<span class="chip prox-c">${T('gen.prox')}</span>`)), T('tier.3.da.7', x10(RG.t3())), T('tier.3.da.8')] }
     ];
     return box('tiers', 'star', T('tier.titulo'), `<div class="tiers">${L.map(t => `<div class="tier-c t${t.n}${yo === t.n ? ' yo' : ''}">${yo === t.n ? `<span class="tu">${T('tier.tu')}</span>` : ''}
         <span class="tierb t${t.n}">${T('tier.n', t.n)}</span><p class="cuando">${t.cuando}</p>
@@ -506,7 +510,7 @@
       else pie = `<button class="btn small ${falta ? 'ghost' : conf ? 'rojo' : 'gold'}" data-act="compra" data-k="${esc(x.k)}"${falta || (x.k === 'video' && !vids.length) ? ' disabled' : ''}>${conf ? T('tienda.seguro', num(x.pts)) : T('tienda.pts', num(x.pts))}</button>${falta ? `<small>${T('tienda.faltan', num(x.pts - (P.saldo || 0)))}</small>` : ''}`;
       const html = `<div class="shop-i${act ? ' hecho' : ''}"><span class="mi">${ico(TIENDA_ICO[x.k] || 'shop', 34)}</span><b>${T('tienda.' + x.k + '.t')}</b>
         <small>${T('tienda.' + x.k + '.d', num(x.dias || 0))}</small>${x.premio ? premioChips(x.premio) : ''}
-        <div class="row" style="justify-content:center;margin:4px 0"><span class="chip">${limTxt(x.lim)}</span>${dias}</div>
+        <div class="row" style="justify-content:center;margin:4px 0"><span class="chip">${limTxt(x.lim && x.n ? { ...x.lim, n: x.n } : x.lim)}</span>${dias}</div>
         ${act ? `<div class="hecho-t">✔ ${act}</div>` : ''}${code ? codTap(code, ' mini') + PULSA() : ''}${elegir}${pie}</div>`;
       return x.tier > 1 ? lock(x.tier, html, true) : html;
     };
@@ -839,7 +843,7 @@
     if (!B || n < (R.minJug || 5)) return null;
     let m = 1;
     for (const [s, x] of (R.mult || []).slice().sort((a, b) => a[0] - b[0])) if (best >= s) m = x;
-    const b = bono ? RG.bono() : 1;
+    const b = (bono ? RG.bono() : 1) * (S.yo && S.yo.tier >= 3 ? RG.t3() : 1);
     return { c: Math.round(B[1] * m * b), t: Math.round(B[2] * m * b), m, b, base: B };
   }
   function comoSeCalcula() {
@@ -848,7 +852,7 @@
       return sig ? T('tor.calc.rango', num(f[0]), num(sig[0] - 1), num(f[1]), numV(f[2])) : T('tor.calc.mas', num(f[0]), num(f[1]), numV(f[2])); }).join('; ');
     const mult = (R.mult || []).slice().sort((a, b) => a[0] - b[0]).map(([s, x]) => T('tor.calc.mult', Math.round(s / 60), x10(x))).join('; ');
     const parte = R.parte || [1, 0.5, 0.25];
-    return `<details class="faq"><summary>${T('tor.calc.t')}</summary><p>${T('tor.calc.gente', HTML(filas))} ${mult ? T('tor.calc.partida', HTML(mult)) : ''} ${T('tor.calc.parte', num((parte[1] || 0.5) * 100), num((parte[2] || 0.25) * 100))} ${T('tor.calc.tienda')}</p></details>`;
+    return `<details class="faq"><summary>${T('tor.calc.t')}</summary><p>${T('tor.calc.gente', HTML(filas))} ${mult ? T('tor.calc.partida', HTML(mult)) : ''} ${T('tor.calc.parte', num((parte[1] || 0.5) * 100), num((parte[2] || 0.25) * 100))} ${T('tor.calc.tienda')} ${T('tor.calc.t3', x10(RG.t3()))}</p></details>`;
   }
   function premioHtml(t, n, best) {
     if (!t.premio && S.yo.tier >= 2) return `<div class="premio-t"><small>${T('tor.sinPremio.tope', num((S.reglas.torneo || {}).premiosDia || 5))}</small></div>`;
@@ -872,11 +876,13 @@
         <div class="row"><label class="lab">${T('tor.reto')}<select class="field" data-tor-crit>${['tiempo', 'dano'].map(k => `<option value="${k}"${k === S.torCrit ? ' selected' : ''}>${crit(k)}</option>`).join('')}</select></label></div>
         <ol class="pasos-t"><li><b>${T('tor.paso1')}</b><small>${T('tor.paso1.d')}</small></li><li><b>${T('tor.paso2', espMin())}</b><small>${T('tor.paso2.d')}</small></li><li><b>${T('tor.paso3')}</b><small>${T('tor.paso3.d')}</small></li><li><b>${T('tor.paso4')}</b><small>${T('tor.paso4.d')}</small></li></ol>
         ${act.torneo ? `<p class="note"><b class="bono">${T('tor.bono')}</b> ${T('tor.bono.puesto')}</p>` : ''}
+        ${tier >= 3 ? `<div class="row"><label class="lab">${T('tor.clave')}<input class="field mono" data-tor-clave maxlength="12" autocomplete="off" spellcheck="false" value="${esc(S.torClave)}" placeholder="${esc(T('tor.clave.ph'))}" style="text-transform:uppercase"></label></div>
+          <p class="note">${T('tor.clave.d')}</p>` : ''}
         ${tier < 2 ? `<p class="note">${T('tor.t1')}</p>` : `<p class="note">${T('tor.tope.d', num(R.premiosDia || 5))}</p>`}
         <div class="row end"><button type="button" class="btn gold" data-act="tor-abrir">${T('tor.abrir')}</button></div>`;
     } else if (t.estado === 'abierto') {
       const ap = t.apuntados || [], q = Math.max(0, (t.puedeEmpezar || 0) - ahora()), conf = S.conf === 'tor-cancelar';
-      cuerpo = `<div class="lobby-t"><div class="grow"><b>${q ? T('tor.ab.apuntando') : T('tor.ab.ya')}</b><small>${crit(t.crit)}</small></div><span class="cuenta-g" data-hasta="${+t.puedeEmpezar || 0}"${q ? ' data-fin="1"' : ''}>${mmss(q / 1000)}</span></div>
+      cuerpo = `${t.clave ? `<p class="note">🔒 ${T('tor.clave.puesto', HTML(`<span class="cod mono">${esc(t.clave)}</span>`))}</p>` : ''}<div class="lobby-t"><div class="grow"><b>${q ? T('tor.ab.apuntando') : T('tor.ab.ya')}</b><small>${crit(t.crit)}</small></div><span class="cuenta-g" data-hasta="${+t.puedeEmpezar || 0}"${q ? ' data-fin="1"' : ''}>${mmss(q / 1000)}</span></div>
         <div class="stats3"><div><b>${num(ap.length)}</b><small>${T('tor.apuntados')}</small></div><div><b>${vivo ? T('tor.vivo.si') : T('tor.vivo.no')}</b><small>${T('tor.envivo')}</small></div><div><b>${t.premio ? '✔' : '—'}</b><small>${T('tor.conPremio')}</small></div></div>
         ${ap.length ? `<ul class="meta-l lobby-l">${ap.slice().reverse().slice(0, 12).map(a => `<li><span class="grow">${jn(a)}</span><button type="button" class="btn tiny ghost" data-act="tor-quitar" data-uid="${esc(a.uid)}">${T('tor.quitar')}</button></li>`).join('')}</ul>${ap.length > 12 ? `<p class="note">${T('tor.yMas', num(ap.length - 12))}</p>` : ''}` : `<p class="note">${T('tor.ab.nadie')}</p>`}
         <div class="row end"><button type="button" class="btn tiny ${conf ? 'rojo' : 'ghost'}" data-act="tor-cancelar">${conf ? T('tor.cancelar.seguro') : T('tor.cancelar')}</button>
@@ -887,7 +893,10 @@
           <span class="cuenta-g" data-hasta="${+t.puedeEmpezar || 0}">${mmss(q / 1000)}</span><small>${Tn('ov.tor.apuntados', ap.length, num(ap.length))}</small></div></div>
         <p class="note">${T('tor.ab.juego')}</p>`;
     } else if (t.estado === 'marcha') {
-      const ap = t.apuntados || [], hechos = ap.filter(a => a.estado === 'hecho'), faltan = ap.filter(a => a.estado !== 'hecho');
+      // (19-12-2026, el dueño: «pasadas 3 horas me seguían saliendo 7 dentro») faltan: los que juegan (o aún pueden entrar); fuera:
+      // pasada la salida, los que no entraron a tiempo o cerraron el juego sin acabar (el servidor: creadores.mjs torneoDe).
+      const ap = t.apuntados || [], hechos = ap.filter(a => a.estado === 'hecho'), faltan = ap.filter(a => a.estado === 'jugando' || a.estado === 'falta'),
+        fuera = ap.filter(a => a.estado === 'fuera');
       // (lo que dura la partida del que va primero: el servidor ordena por v y, a igualdad, por lo que dura)
       const top = hechos.slice().sort((a, b) => (+b.v || 0) - (+a.v || 0) || (+b.secs || 0) - (+a.secs || 0))[0];
       const best = top ? +top.secs || +top.v || 0 : 0, conf = S.conf === 'tor-acabar', confC = S.conf === 'tor-cancelar';
@@ -895,6 +904,7 @@
         <div class="stats3"><div><b>${num(ap.length)}</b><small>${T('tor.apuntados')}</small></div><div><b>${num(hechos.length)}</b><small>${T('tor.jugado')}</small></div><div><b>${num(faltan.length)}</b><small>${T('tor.falta')}</small></div></div>
         ${rankTor(t)}
         ${faltan.length ? `<p class="sub" style="margin-top:10px">${T('tor.faltaSu')}</p><div class="row">${faltan.slice(0, 40).map(g => `<span class="chip">${jn(g)}${g.estado === 'jugando' ? ` · <i class="jug">${T('tor.jugando')}</i>` : ''}</span>`).join('')}</div>` : ''}
+        ${fuera.length ? `<p class="sub" style="margin-top:10px">${T('tor.fueraSu', num(fuera.length))}</p><div class="row">${fuera.slice(0, 40).map(g => `<span class="chip" style="opacity:.6">${jn(g)}</span>`).join('')}</div>` : ''}
         ${premioHtml(t, hechos.length, best)}
         <div class="row end"><button type="button" class="btn tiny ${confC ? 'rojo' : 'ghost'}" data-act="tor-cancelar">${confC ? T('tor.cancelar.seguro') : T('tor.cancelar')}</button>
           <button type="button" class="btn ${conf ? 'rojo' : 'gold'}" data-act="tor-acabar">${conf ? T('tor.acabar.seguro') : T('tor.acabar')}</button></div>
@@ -914,7 +924,7 @@
   // Los códigos de sorteo (Tier 2 y 3: de la tienda; el Tier 3, además, gratis cada semana).
   function sorteos() {
     const L = S.yo.sorteos || [];
-    return box('sorteos', 'dice', T('sorteo.t'), `<p class="sub">${T('sorteo.sub', num(RG.sorteosT3()))}</p>
+    return box('sorteos', 'dice', T('sorteo.t'), `<p class="sub">${T('sorteo.sub', num(RG.sorteosT3()), num(RG.sorteoN(1)), num(RG.sorteoN(2)))}</p>
       ${L.length ? `<div class="codes c3">${L.map(c => `<div class="code-c${c.usado ? '' : ' tiene'}"><div class="t">${c.usado ? T('sorteo.usado') : T('sorteo.sinUsar')}</div>
         ${c.usado ? `<span class="cod mono tapado">${esc(c.code)}</span>` : codTap(c.code)}<div class="uso">${c.usado ? (c.por ? T('sorteo.por', c.por) : '') : T('gen.pulsaCopiar')}</div></div>`).join('')}</div>`
         : `<p class="note">${T('sorteo.nada')}</p>`}
@@ -1054,7 +1064,7 @@
     if (sec === 'semana') cuerpo = `<div class="grid2"><div class="stack">${misiones()}${codigos()}</div><div class="stack">${tierMini()}${saldoMini()}${videosBox()}</div></div>`;
     else if (sec === 'crecer') cuerpo = `<div class="grid2"><div class="stack">${comunidadBox()}${metaCom()}${lock(2, hitos())}</div><div class="stack">${apoyos(false)}${topCreadores()}${enElJuego()}</div></div>${escaparate(false)}`;
     else if (sec === 'herr') cuerpo = `${estiloBox()}${miniaturas()}${overlays()}${pantallas()}<div class="grid2"><div class="stack">${prox('', 'cards', T('prox.ficha.t'), T('prox.ficha.d'))}${meta()}</div><div class="stack">${prox('', 'book', T('prox.ideas.t'), T('prox.ideas.d'))}${kit()}</div></div>`;
-    else if (sec === 'comu') cuerpo = `${torneo()}<div class="grid2"><div class="stack">${prox('', 'fist', T('prox.supera.t'), T('prox.supera.d'))}</div><div class="stack">${lock(2, sorteos())}</div></div>`;
+    else if (sec === 'comu') cuerpo = `${torneo()}<div class="grid2"><div class="stack">${prox('', 'fist', T('prox.supera.t'), T('prox.supera.d'))}</div><div class="stack">${lock(1, sorteos())}</div></div>`;
     else if (sec === 'tienda') cuerpo = `${tienda()}${puntosBox()}`;
     else cuerpo = `${subirBox()}${box('canales', 'stream', T('prog.canales'), `<p class="sub">${T('prog.canales.d')}</p>${vincBoxes()}`)}${tiersHtml(tierN(tier))}${puntosBox()}
       <div class="grid2"><div class="stack">${normas()}</div><div class="stack">${box('buzonm', 'book', T('insc.buzon'), buzonMsgs())}${contacto()}</div></div>`;
@@ -1393,7 +1403,9 @@
         await recargarMio();
       }, 'tienda'));
     },
-    'tor-abrir': b => hacer(b, async () => { const r = await post('/creators/torneo/abrir', { crit: S.torCrit }); if (r && r.torneo) S.yo.torneo = r.torneo; S.torNuevo = false; toast(T('tor.abierto.ok', espMin()), 'ok'); await recargarMio(); }, 'tor'),
+    'tor-abrir': b => hacer(b, async () => { const k = S.yo.tier >= 3 ? S.torClave.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+      if (k && k.length < 3) { toast(T('err.clave'), 'mal'); return; }
+      const r = await post('/creators/torneo/abrir', { crit: S.torCrit, ...(k ? { clave: k } : {}) }); if (r && r.torneo) S.yo.torneo = r.torneo; S.torNuevo = false; toast(T('tor.abierto.ok', espMin()), 'ok'); await recargarMio(); }, 'tor'),
     'tor-empezar': b => hacer(b, async () => { const r = await post('/creators/torneo/empezar'); if (r && r.torneo) S.yo.torneo = r.torneo; toast(T('tor.empezado'), 'ok'); await recargarMio(); }, 'tor'),
     'tor-cancelar': b => confirmar('tor-cancelar', () => hacer(b, async () => { await post('/creators/torneo/cancelar'); toast(T('tor.cancelado'), 'ok'); await recargarMio(); }, 'tor')),
     'tor-acabar': b => confirmar('tor-acabar', () => hacer(b, async () => { const r = await post('/creators/torneo/acabar'); if (r && r.torneo) S.yo.torneo = r.torneo; toast(T('tor.acabado'), 'ok'); await recargarMio(); }, 'tor')),
@@ -1418,7 +1430,7 @@
     else if (d.dis !== undefined) { S.estilo = { ...est(), dis: d.dis }; repintar(); guardarEstilo(); }
     else if (d.apuntar) hacer(b, async () => {
       const cod = d.apuntar, nueva = !miaDe(cod) || miaDe(cod).unido === false;
-      await post('/creators/torneo/apuntarse', { codigo: cod, v: 2 });
+      await post('/creators/torneo/apuntarse', { codigo: cod, v: 3 });
       toast(nueva ? T('jug.apuntado.nueva') : T('jug.apuntado.ok'), 'ok');
       await cargarMio(); repintar();
     }, 'jug');
@@ -1442,6 +1454,7 @@
   let buscarT = 0, libreT = 0;
   document.addEventListener('input', e => {
     const t = e.target;
+    if (t.hasAttribute('data-tor-clave')) { S.torClave = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); return; }
     if (t.hasAttribute('data-buscar')) {
       S.buscar = t.value; clearTimeout(buscarT);
       const q = S.buscar.trim();

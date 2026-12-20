@@ -154,6 +154,8 @@ textarea.field { font-family: var(--font-clear); line-height: 1.5; resize: verti
 .badge.mec { background: rgba(255,95,109,.25); padding: 1px 3px; }
 /* (16-12-2026) Roles del panel: Artista y Creador de contenido (tier 1-3). */
 .badge.rol-a { background: linear-gradient(90deg, #b0127e, #6f35d6); color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.6); }
+.badge.rol-s { color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.6); } .badge.rol-s1 { background: #1f8a5b; } .badge.rol-s2 { background: #2563c9; }
+.badge.rol-s3 { background: #c4620c; } .badge.rol-s4 { background: linear-gradient(90deg, #b3132a, #e0452b); }
 .badge.rol-c { background: #8a5cff; color: #fff; } .badge.rol-c2 { background: #b25cff; } .badge.rol-c3 { background: linear-gradient(90deg, #b3134f, #c43c0c); color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.6); }
 .badge.dest { background: var(--gold); color: #3a2200; margin: 0 6px 0 0; }
 .titulo-med { display: inline-block; font-style: italic; font-size: 13px; color: #ffe9a8; }
