@@ -353,7 +353,7 @@
       { n: 2, cuando: cuandoTier(2),
         da: [T('tier.2.da.1'), T('tier.2.da.2', num(u[2]), num(RG.dias())), T('tier.2.da.3'), T('tier.2.da.4'), T('tier.2.da.5'), T('tier.2.da.6'), T('tier.2.da.7', num(RG.sorteoN(2)))] },
       { n: 3, cuando: cuandoTier(3),
-        da: [T('tier.3.da.1'), T('tier.3.da.2', num(u[3])), T('tier.3.da.3', num(RG.sorteosT3())), T('tier.3.da.4'), T('tier.3.da.5'), T('tier.3.da.6', HTML(`<span class="chip prox-c">${T('gen.prox')}</span>`)), T('tier.3.da.7', x10(RG.t3())), T('tier.3.da.8')] }
+        da: [T('tier.3.da.1'), T('tier.3.da.2', num(u[3])), T('tier.3.da.3', num(RG.sorteosT3())), T('tier.3.da.4'), T('tier.3.da.5'), T('tier.3.da.6', HTML(`<span class="chip prox-c">${T('gen.prox')}</span>`)), T('tier.3.da.7', x10(RG.t3())), T('tier.3.da.8'), T('tier.3.da.9')] }
     ];
     return box('tiers', 'star', T('tier.titulo'), `<div class="tiers">${L.map(t => `<div class="tier-c t${t.n}${yo === t.n ? ' yo' : ''}">${yo === t.n ? `<span class="tu">${T('tier.tu')}</span>` : ''}
         <span class="tierb t${t.n}">${T('tier.n', t.n)}</span><p class="cuando">${t.cuando}</p>
@@ -500,7 +500,9 @@
     const items = (R.tienda || []).map(r => ({ ...r, ...((y.tienda || []).find(t => t.k === r.k) || {}) }));
     const vids = (y.videos || []).filter(v => v.cuenta !== false && (v.red === 'youtube' || v.red === 'twitch') && v.id);
     const item = x => {
-      const act = activoTxt(x.k), code = S.compras[x.k], falta = x.por === 'puntos' || (P.saldo || 0) < x.pts;
+      // (25-12-2026) El código extra que sigue valiendo se ve siempre (antes, sólo recién comprado).
+      const code = S.compras[x.k] || (x.k === 'codigo' && y.extras && y.extras[0] ? y.extras[0].code : '');
+      const act = activoTxt(x.k), falta = x.por === 'puntos' || (P.saldo || 0) < x.pts;
       const conf = S.conf === 'compra:' + x.k;
       const dias = x.dias ? `<span class="chip">${Tn('tienda.dias', x.dias, num(x.dias))}</span>` : '';
       const elegir = x.k === 'video' && !act ? (vids.length ? `<select class="field" data-video-sel>${vids.map(v => `<option value="${esc(v.id)}"${v.id === S.videoSel ? ' selected' : ''}>${esc(v.titulo)}</option>`).join('')}</select>` : `<small>${T('tienda.video.nada')}</small>`) : '';
@@ -1097,7 +1099,8 @@
   }
   function ventajas(m) {
     const L = [], R = S.reglas, p = R.premio || {};
-    if (m.semana && m.semana.code) L.push(`<li class="ven">${ico('ticket10', 20)}<span class="grow">${T('ven.cod')}<small>${premioTxt(p.c, p.t10)}${m.semana.hasta ? ' · ' + T('cod.caduca', fecha(m.semana.hasta)) : ''}</small>${m.semana.canjeado ? '' : codTap(m.semana.code, ' mini')}</span>${m.semana.canjeado ? `<span class="chip">${T('ven.canjeado')}</span>` : `<small class="ven-d">${T('ven.canjeaJuego')}</small>`}</li>`);
+    // (25-12-2026) Todos sus códigos que valen: los de la semana y el extra de la tienda, cada uno con lo que da.
+    for (const k of (m.codigos && m.codigos.length ? m.codigos : m.semana && m.semana.code ? [m.semana] : [])) L.push(`<li class="ven">${ico('ticket10', 20)}<span class="grow">${T(k.extra ? 'ven.codExtra' : 'ven.cod')}<small>${premioTxt(k.c || p.c, k.c ? k.t10 : p.t10)}${k.hasta ? ' · ' + T('cod.caduca', fecha(k.hasta)) : ''}</small>${k.canjeado ? '' : codTap(k.code, ' mini')}</span>${k.canjeado ? `<span class="chip">${T('ven.canjeado')}</span>` : `<small class="ven-d">${T('ven.canjeaJuego')}</small>`}</li>`);
     if (m.descuento && m.descuento > ahora()) L.push(`<li class="ven">${ico('closet', 20)}<span class="grow">${T('ven.desc', fecha(m.descuento))}</span></li>`);
     const t = m.torneo;
     if (t) {
@@ -1220,7 +1223,7 @@
       : `<button class="btn small gold" data-unir="${esc(c.codigo)}"${lleno() ? ` disabled title="${TA('com.lleno', maxCom())}"` : ''}>${T('com.unirme')}</button>`;
     const sem = m && m.semana && m.semana.code ? m.semana : null;
     const codBox = box('', 'ticket10', T('perfil.codigo'), sem ? `<div class="code-c tiene">${sem.canjeado ? `<span class="cod mono tapado">${esc(sem.code)}</span><div class="uso">${T('ven.canjeado')}</div>` : codTap(sem.code) + PULSA()}
-        <div class="uso">${T('ov.m.libres', num(Math.max(0, (sem.max || 0) - (sem.usos || 0))))}${sem.hasta ? ' · ' + T('cod.caduca', fecha(sem.hasta)) : ''}</div>${premioChips(S.reglas && S.reglas.premio)}</div><p class="note">${T('ven.canjeaJuego')}</p>`
+        <div class="uso">${T('ov.m.libres', num(Math.max(0, (sem.max || 0) - (sem.usos || 0))))}${sem.hasta ? ' · ' + T('cod.caduca', fecha(sem.hasta)) : ''}</div>${premioChips(sem.c ? { c: sem.c, t10: sem.t10 } : S.reglas && S.reglas.premio)}</div><p class="note">${T('ven.canjeaJuego')}</p>`
       : `<p class="sub">${c.tier >= 2 ? (unido ? T('perfil.codigo.aun') : T('perfil.codigo.unete')) : T('perfil.codigo.t1')}</p>`);
     const t = c.torneo;
     const torBox = box('', 'trophy', T('perfil.torneo', c.nombre), !t ? `<p class="sub">${T('perfil.torneo.no')}</p>`
