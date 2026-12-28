@@ -1097,10 +1097,12 @@
       ${ven ? `<div class="com-da">${T('com.teDa')}</div><ul class="com-v">${ven}</ul>` : ''}
       <div class="row end">${modo === 'muestra' ? '' : vivo && seguro(vivo.url) ? `<a class="btn small rojo" href="${esc(seguro(vivo.url))}" target="_blank" rel="noopener noreferrer">${T('gen.verDirecto')}</a>` : ''}${modo === 'muestra' ? '' : `<a class="btn small ghost" href="#/c/${esc(c.codigo)}">${T('gen.verPagina')}</a>`}${boton}</div></div>`;
   }
+  /** Los códigos de una comunidad tuya que valen ahora: los de la semana y el extra (con un servidor de antes, sólo semana). */
+  const codsDe = m => m.codigos && m.codigos.length ? m.codigos : m.semana && m.semana.code ? [m.semana] : [];
   function ventajas(m) {
     const L = [], R = S.reglas, p = R.premio || {};
     // (25-12-2026) Todos sus códigos que valen: los de la semana y el extra de la tienda, cada uno con lo que da.
-    for (const k of (m.codigos && m.codigos.length ? m.codigos : m.semana && m.semana.code ? [m.semana] : [])) L.push(`<li class="ven">${ico('ticket10', 20)}<span class="grow">${T(k.extra ? 'ven.codExtra' : 'ven.cod')}<small>${premioTxt(k.c || p.c, k.c ? k.t10 : p.t10)}${k.hasta ? ' · ' + T('cod.caduca', fecha(k.hasta)) : ''}</small>${k.canjeado ? '' : codTap(k.code, ' mini')}</span>${k.canjeado ? `<span class="chip">${T('ven.canjeado')}</span>` : `<small class="ven-d">${T('ven.canjeaJuego')}</small>`}</li>`);
+    for (const k of codsDe(m)) L.push(`<li class="ven">${ico('ticket10', 20)}<span class="grow">${T(k.extra ? 'ven.codExtra' : 'ven.cod')}<small>${premioTxt(k.c || p.c, k.c ? k.t10 : p.t10)}${k.hasta ? ' · ' + T('cod.caduca', fecha(k.hasta)) : ''}</small>${k.canjeado ? '' : codTap(k.code, ' mini')}</span>${k.canjeado ? `<span class="chip">${T('ven.canjeado')}</span>` : `<small class="ven-d">${T('ven.canjeaJuego')}</small>`}</li>`);
     if (m.descuento && m.descuento > ahora()) L.push(`<li class="ven">${ico('closet', 20)}<span class="grow">${T('ven.desc', fecha(m.descuento))}</span></li>`);
     const t = m.torneo;
     if (t) {
@@ -1174,7 +1176,7 @@
   function comunidades() {
     if (!S.reglas) return S.errPub ? errorBox(T('err.reglas'), 'pub') : cargando();
     const dentro = S.sesion === 'dentro', L = unidas(), max = maxCom(), huecos = Math.max(0, max - L.length);
-    const porCanjear = L.filter(c => c.semana && c.semana.code && !c.semana.canjeado).length, descs = L.filter(c => c.descuento && c.descuento > ahora()).length;
+    const porCanjear = L.reduce((n, c) => n + codsDe(c).filter(k => !k.canjeado).length, 0), descs = L.filter(c => c.descuento && c.descuento > ahora()).length;
     const vivos = (S.pub && S.pub.directo) || [];
     const mias = !dentro ? box('', 'friends', T('jug.tus'), `<p class="sub">${S.sesion === 'anon' ? T('jug.anon') : T('jug.entra')}</p><div class="row"><a class="btn gold" href="#/entrar">${T('hero.entrar')}</a></div>`)
       : S.errMias && !S.mias ? errorBox(errTxt(S.errMias), 'yo')
@@ -1221,9 +1223,11 @@
     const unir = propio ? `<span class="chip">${T('com.tuya')}</span>` : S.sesion !== 'dentro' ? `<a class="btn small gold" href="#/entrar">${T('com.unirme')}</a>`
       : unido ? `<span class="chip">${T('perfil.estas')}</span><button class="btn tiny ${S.conf === 'salir:' + c.codigo ? 'rojo' : 'ghost'}" data-salir="${esc(c.codigo)}">${S.conf === 'salir:' + c.codigo ? T('com.salir.seguro') : T('com.salir')}</button>`
       : `<button class="btn small gold" data-unir="${esc(c.codigo)}"${lleno() ? ` disabled title="${TA('com.lleno', maxCom())}"` : ''}>${T('com.unirme')}</button>`;
-    const sem = m && m.semana && m.semana.code ? m.semana : null;
-    const codBox = box('', 'ticket10', T('perfil.codigo'), sem ? `<div class="code-c tiene">${sem.canjeado ? `<span class="cod mono tapado">${esc(sem.code)}</span><div class="uso">${T('ven.canjeado')}</div>` : codTap(sem.code) + PULSA()}
-        <div class="uso">${T('ov.m.libres', num(Math.max(0, (sem.max || 0) - (sem.usos || 0))))}${sem.hasta ? ' · ' + T('cod.caduca', fecha(sem.hasta)) : ''}</div>${premioChips(sem.c ? { c: sem.c, t10: sem.t10 } : S.reglas && S.reglas.premio)}</div><p class="note">${T('ven.canjeaJuego')}</p>`
+    // (28-12-2026) Todos los que valen, como en ventajas(): los de la semana y el extra (antes, aquí sólo uno).
+    const cods = m ? codsDe(m) : [];
+    const codCaja = k => `<div class="code-c tiene"><div class="t">${T(k.extra ? 'ven.codExtra' : 'ven.cod')}</div>${k.canjeado ? `<span class="cod mono tapado">${esc(k.code)}</span><div class="uso">${T('ven.canjeado')}</div>` : codTap(k.code) + PULSA()}
+        <div class="uso">${T('ov.m.libres', num(Math.max(0, (k.max || 0) - (k.usos || 0))))}${k.hasta ? ' · ' + T('cod.caduca', fecha(k.hasta)) : ''}</div>${premioChips(k.c ? { c: k.c, t10: k.t10 } : S.reglas && S.reglas.premio)}</div>`;
+    const codBox = box('', 'ticket10', T('perfil.codigo'), cods.length ? `<div class="stack">${cods.map(codCaja).join('')}</div><p class="note">${T('ven.canjeaJuego')}</p>`
       : `<p class="sub">${c.tier >= 2 ? (unido ? T('perfil.codigo.aun') : T('perfil.codigo.unete')) : T('perfil.codigo.t1')}</p>`);
     const t = c.torneo;
     const torBox = box('', 'trophy', T('perfil.torneo', c.nombre), !t ? `<p class="sub">${T('perfil.torneo.no')}</p>`

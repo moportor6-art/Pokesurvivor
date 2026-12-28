@@ -1598,6 +1598,9 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .cl-slot { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
 .cl-slot h4 { margin: 0 0 6px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .cl-slot .seg { margin: 0 auto; }
+.cl-slot[data-slot="aura"] .seg { width: 100%; }   /* (tres: se reparten el ancho y el texto baja de línea) */
+.cl-slot[data-slot="aura"] .seg button { flex: 1 1 0; min-width: 0; padding: 5px 4px; justify-content: center; text-align: center; }
+.cl-slot .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .cl-slot .chip { margin: 0 4px 4px 0; }
 .cl-slot .look-picker { padding: 2px; max-height: none; overflow: visible; }   /* (se desplaza el panel entero: dos scrolls, uno dentro de otro, no) */
 .cl-hint { margin: 6px 0 0; font-size: 12px; }
