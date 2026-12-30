@@ -88,7 +88,7 @@
 </script>
 
 <link rel="stylesheet" href="css/style.css?v=f8b75feed0">
-<script src="js/core/locales.js?v=c552b40856"></script>
+<script src="js/core/locales.js?v=8641afaf18"></script>
 <script src="js/noframe.js?v=3339f80f99"></script>
 </head>
 <body>
@@ -115,7 +115,7 @@
       <input id="f-pass" class="field" type="password" maxlength="64">
       <p id="login-err" class="err"></p>
       <p class="note"><a href="#" id="f-forgot">¿Olvidaste tu contraseña?</a></p>
-      <p id="forgot-note" class="note hidden">Si vinculaste tu Gmail, pulsa <b>Entrar con Google</b> con ese Gmail: es tu misma cuenta.
+      <p id="forgot-note" class="note hidden">Si vinculaste tu Gmail, pulsa <b>Entrar con Google</b> con ese Gmail: es tu misma cuenta. Luego puedes poner una contraseña nueva en Ajustes › Cuenta.
         Si no lo vinculaste, no se puede recuperar: crea una cuenta nueva (y esta vez vincula tu Gmail desde el aviso que sale al entrar).</p>
       <div class="row">
         <button id="btn-auth" class="btn gold grow" type="submit">Entrar</button>
@@ -358,6 +358,7 @@
   <div class="box" style="width:min(440px,100%)">
     <h2>¿Te da miedo perder tu cuenta?</h2>
     <p>Vincula tu Gmail: si un día olvidas la contraseña, pulsas <b>Entrar con Google</b> y es tu misma cuenta, con todo lo tuyo.</p>
+    <p>Sin un Gmail vinculado, si la olvidas no podrás recuperar la cuenta.</p>
     <p class="err" id="rec-err"></p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn gold grow" id="rec-link" type="button">Vincular mi Gmail</button>
@@ -910,6 +911,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=9ad670304f"></script>
+<script defer src="js/app.min.js?v=d50daf691d"></script>
 </body>
 </html>
