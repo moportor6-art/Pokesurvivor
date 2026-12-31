@@ -83,8 +83,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=f8b75feed0">
-<script src="js/core/locales.js?v=8641afaf18"></script>
+<link rel="stylesheet" href="css/style.css?v=512b7419a5">
+<script src="js/core/locales.js?v=4d79981bae"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -207,6 +207,7 @@
         <button class="menu-item" data-go="profile">Perfil<small>Tu foto, tu marco, tus favoritos y tu título</small></button>
         <button class="menu-item" data-go="closet">Vestidor<small>Skins y aspecto de cada Pokémon</small><span class="mi-new">Nuevo</span></button>
         <button class="menu-item" data-go="friends">Amigos<small id="menu-friends-sub">Juega en grupo, hasta 4</small></button>
+                <button class="menu-item hidden" data-go="gremio">Gremio<small id="menu-gremio-sub">Entra en uno o crea el tuyo</small></button>
         <button class="menu-item" data-go="rank">Ranking<small>Quién aguanta más</small></button>
                 <button class="menu-item" data-go="mastery">Maestría<small>Tus Pokémon y sus números</small></button>
                 <div id="menu-modes" class="menu-modes"></div>
@@ -301,11 +302,11 @@
       <canvas class="codenews-mon big" data-dex="493" width="108" height="108"></canvas>
     </div>
     <p class="codenews-tag">Aviso</p>
-    <h2 id="reinicio-title">Los rankings de Arceus y de Snorlax empiezan de cero</h2>
-    <p class="codenews-lead">Ahora a Arceus lo mueve el servidor, igual para todos: el lag y los pocos FPS ya no dan ventaja. Con eso y con los cambios en los ataques y en la persecución de Snorlax Papá Noel, los tiempos de antes ya no se pueden comparar con los de ahora.</p>
+    <h2 id="reinicio-title">Los rankings empiezan de cero</h2>
+    <p class="codenews-lead">Con las hordas, las Tablas de las estatuas, los ataques físicos más fuertes y el final más difícil, las marcas de antes ya no se pueden comparar con las de ahora.</p>
     <div class="codenews-ways">
       <div class="codenews-way"><span class="codenews-ico" data-ico="trophy"></span><b>Ranking de partidas</b><small>Los tiempos y el daño a Arceus, en todas las tablas. El desafío de esta semana lo puedes volver a intentar.</small></div>
-      <div class="codenews-way"><span class="codenews-ico" data-ico="cane"></span><b>Persecución de Snorlax</b><small>El ranking en solitario y el de grupo. Los premios del final se dan con el ranking nuevo.</small></div>
+      <div class="codenews-way"><span class="codenews-ico" data-ico="cane"></span><b>Persecución de Snorlax</b><small>Su ranking sigue igual: éste no se reinicia.</small></div>
       <div class="codenews-way"><span class="codenews-ico" data-ico="gift"></span><b>Lo tuyo no se toca</b><small>Los Pokémon, garrotes, cajas y premios que ya tienes se quedan igual.</small></div>
     </div>
     <div class="row codenews-btns">
@@ -396,6 +397,17 @@
     </div>
     <div id="set-body" class="set-body"></div>
   </div>
+</section>
+
+
+<section id="scr-gremio" class="hidden">
+  <canvas id="gre-cv"></canvas>
+  <button id="gre-info" type="button" title="Tu gremio"></button>
+  <div id="gre-piso"></div>
+  <button id="gre-close" class="btn small ghost" type="button">Volver</button>
+  <button id="gre-usar" class="btn gold hidden" type="button"></button>
+  <div id="gre-rueda" class="box hidden"></div>
+  <div class="gre-abajo"><button id="gre-gestos" class="btn small" type="button" title="Gestos"></button><button id="gre-chat" class="btn small" type="button"></button></div>
 </section>
 
 <section id="scr-crea" class="scr dim hidden">
@@ -548,6 +560,7 @@
       <input id="lobby-invite-name-input" class="field" type="text" maxlength="16" autocomplete="off" style="flex:1;min-width:0">
       <button id="lobby-invite-name-submit" class="btn small gold" type="submit"></button>
     </form>
+    <button id="lobby-gremio" class="btn small gold hidden" type="button" style="margin:0 0 8px">Avisar a mi gremio</button>
     <div id="lobby-invite" class="fr-list"></div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-mode" class="btn hidden"></button>
@@ -783,6 +796,14 @@
     <div class="row" style="justify-content:center"><button id="forget-back" class="btn hidden" type="button">Atrás</button></div>
   </div>
 </section>
+<section id="scr-tabla" class="scr dim hidden">
+  <div class="box center">
+    <h2 id="tabla-title"></h2>
+    <img id="tabla-img" alt="" width="96" height="96" style="display:block;margin:4px auto">
+    <p id="tabla-sub" class="sub"></p>
+    <div id="tabla-cards" class="cards"></div>
+  </div>
+</section>
 <section id="scr-bond" class="scr dim hidden">
   <div class="box center">
     <h2 class="bond-title">¡Vínculo!</h2>
@@ -906,6 +927,6 @@
   </div>
 </section>
 
-<script defer src="js/app.min.js?v=d50daf691d"></script>
+<script defer src="js/app.min.js?v=83ab637150"></script>
 </body>
 </html>
