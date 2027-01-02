@@ -3969,3 +3969,21 @@ body.touch #gre-usar kbd { display: none; }
   #gre-piso { padding: 3px 14px; font-size: 15px; }
 }
 
+/* (1-1-2027) La ruleta de los premios al azar (ui/ruleta-ui.js), el Salto de Prestigio y los gremios que han vencido al jefe. */
+.rul-box { width: min(440px, 94vw); --rd: min(330px, 76vw, 50vh); }
+.rul { position: relative; width: var(--rd); height: var(--rd); margin: 12px auto 8px; }
+.rul-rueda { position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--gold); box-shadow: 0 0 0 3px #1a1230, 0 8px 26px rgba(0,0,0,.5), inset 0 0 24px rgba(0,0,0,.35); will-change: transform; }
+.rul-cas { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px; display: flex; align-items: center; justify-content: center;
+  transform: rotate(var(--a)) translateY(calc(var(--rd) * -.34)); }
+.rul-cas canvas { width: 62px; height: 62px; image-rendering: pixelated; }
+.rul-cas > .ico, .rul-cas > i, .rul-cas > svg { transform: scale(1.5); }
+.rul-cas img { max-width: 46px; max-height: 46px; } .rul-cas .code-trail { width: 38px; height: 38px; }
+.rul-cas em { position: absolute; right: -2px; bottom: 0; font: 700 11px/1 var(--font-clear, sans-serif); background: #1a1230; color: #fff; border-radius: 6px; padding: 2px 4px; }
+.rul.ya .rul-cas:not(.on) { opacity: .35; } .rul-cas.on { filter: drop-shadow(0 0 8px #fff); }
+.rul-flecha { position: absolute; z-index: 2; left: 50%; top: -12px; margin-left: -14px; border: 14px solid transparent; border-top: 24px solid #fff; border-bottom: 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.rul-eje { position: absolute; z-index: 1; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: var(--gold); border: 4px solid #1a1230; }
+.rul-sale { min-height: 54px; margin-bottom: 8px; } .rul-sale b { display: block; font-size: 20px; color: var(--gold); overflow-wrap: anywhere; } .rul-sale small { color: var(--muted); font-size: 13px; }
+.pres-salta { padding: 2px 8px; font-size: 12px; margin-left: 6px; white-space: nowrap; }
+.goals-salto { margin: -2px 0 8px; font-size: 13px; }
+.gre-venc summary { cursor: pointer; padding: 7px 10px; border-radius: 9px; background: rgba(0,0,0,.2); } .gre-venc .gre-lista { margin-top: 6px; max-height: 260px; overflow-y: auto; }
+.rul-box .row { justify-content: center; }
